@@ -1,4 +1,4 @@
-"""Write marching-cube tables (Lewiner et al.) to `_marching_tables.npz`.
+"""Write the marching-cubes lookup tables to `_marching_tables.npz`.
 
 These tables are converted from scikit-image 0.26.0,
 `skimage/measure/_marching_cubes_lewiner_luts.py`, which are in turn
