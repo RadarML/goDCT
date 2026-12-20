@@ -1,0 +1,82 @@
+[build-system]
+requires = ["maturin >= 1.7, < 2"]
+build-backend = "maturin"
+
+[project]
+name = "godct"
+version = "0.1.0"
+description = "goDCT: a sparse signed distance field codec"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Tianshu Huang", email = "tianshu2@andrew.cmu.edu"},
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy >= 1.24.4",
+    "jaxtyping >= 0.2.0",
+    "torch >= 2.4",
+]
+
+[project.urls]
+Repository = "https://github.com/RadarML/go-dct"
+
+[project.optional-dependencies]
+dev = [
+    "pytest >= 8.0.0",
+    "ruff >= 0.11.0",
+    "ty",
+    # The reference that `godct.mesh.marching` is tested against.
+    "scikit-image >= 0.26.0",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "godct._native"
+features = ["pyo3/extension-module"]
+
+[tool.uv]
+# Rebuild the native module when the Rust sources change.
+cache-keys = [
+    {file = "pyproject.toml"},
+    {file = "Cargo.toml"},
+    {file = "src/**/*.rs"},
+]
+
+[tool.uv.sources]
+# godct's own environment uses the CUDA 13 build; dependents choose their own.
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --import-mode=importlib"
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 80
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "D"]
+# `__init__` parameters are documented in the class docstring.
+ignore = ["F722", "F821", "N806", "N803", "D105", "D107"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["godct"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
