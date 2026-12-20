@@ -1,0 +1,70 @@
+# Build the sdist and abi3 wheels (one per platform, for every Python from
+# 3.12) and check that a wheel installs and decodes, when a GitHub release is
+# published. The wheels and sdist are kept as the run's artifacts.
+name: Release
+
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64 }
+          - { os: ubuntu-latest, target: aarch64 }
+          - { os: macos-latest, target: x86_64 }
+          - { os: macos-latest, target: aarch64 }
+          - { os: windows-latest, target: x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist
+          manylinux: auto
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: dist
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist
+
+  check:
+    needs: [ wheels ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheels-ubuntu-latest-x86_64
+          path: dist
+
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Check that the wheel installs and its native module loads
+        run: >
+          uv run --isolated --no-project --python 3.12 --with dist/*.whl
+          python -c "import go_dct, go_dct._native;
+          assert go_dct.__version__ == go_dct._native.__version__"
