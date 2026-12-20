@@ -7,5 +7,20 @@ native (`godct._native`); the rest is Python.
 """
 
 from ._native import Tables, __version__
+from .encode import decode_blocks, encode_blocks, fit, quantize
+from .map import (
+    OCCUPIED,
+    UNKNOWN,
+    UNOCCUPIED,
+    VERSION,
+    Map,
+    MapParams,
+    MapWriter,
+    Tile,
+)
 
-__all__ = ["Tables", "__version__"]
+__all__ = [
+    "OCCUPIED", "UNKNOWN", "UNOCCUPIED", "VERSION", "Map", "MapParams",
+    "MapWriter", "Tables", "Tile", "__version__", "decode_blocks",
+    "encode_blocks", "fit", "quantize",
+]

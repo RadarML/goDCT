@@ -5,7 +5,7 @@ goDCT is a sparse signed distance field codec. `docs/spec.md` specifies the form
 ## Layout
 
 - `src/`: the Rust crate (pyo3, built by maturin into the extension module `godct._native`). It holds the serial parts of the codec: rANS coding, entropy tables, and the block-layer and coefficient bitstreams.
-- `python/godct/`: the Python package. `_native.pyi` types the extension module; keep it in step with `src/`.
+- `python/godct/`: the Python package. It holds the rest of the codec: the block DCT (`dct.py`), fitting and quantizing coefficients (`encode.py`), and reading and writing map directories (`map.py`). `_native.pyi` types the extension module; keep it in step with `src/`.
 - `tests/`: pytest tests.
 
 ## Commands
