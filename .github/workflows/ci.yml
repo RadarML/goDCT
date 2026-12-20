@@ -1,0 +1,58 @@
+name: Run CI
+
+# Every pull request is tested, not only those based on main: pull requests
+# in a stack are based on each other.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    paths-ignore: [ 'docs/**', '**/*.md' ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        components: rustfmt, clippy
+
+    - name: Check formatting
+      run: cargo fmt --check
+
+    - name: Lint with clippy
+      run: cargo clippy -- -D warnings
+
+    - name: Test
+      run: cargo test
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: dtolnay/rust-toolchain@stable
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v10.4.2
+      with:
+        enable-cache: true
+        cache-dependency-glob: "uv.lock"
+
+    - name: Install dependencies and build the native module
+      run: uv sync --extra dev --frozen
+
+    - name: Lint with ruff
+      run: uv run --extra dev ruff check .
+
+    - name: Type check with ty
+      run: uv run --extra dev ty check python tests
+
+    - name: Test
+      run: uv run --extra dev pytest
