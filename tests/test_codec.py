@@ -71,3 +71,27 @@ def test_params_validation() -> None:
     with pytest.raises(ValueError):
         godct.MapParams(voxel=0.02, tile_blocks=1, mu=0.08, step=0.08, k=K)
     godct.MapParams(voxel=0.02, tile_blocks=2, mu=0.08, step=0.08, k=K)
+
+
+def test_cut_tiles() -> None:
+    rng = np.random.default_rng(4)
+    t = 4
+    lo = np.array([-3, 5, -9])
+    layer = rng.choice(np.array([-1, 0, 1], np.int8), size=(7, 6, 11))
+    blocks = np.argwhere(layer == OCCUPIED) + lo
+    coefs = random_coefs(rng, len(blocks))
+    tiles = godct.cut_tiles(blocks, coefs, layer, lo, t)
+    # Tiles -1..0 by 1..2 by -3..0 overlap the box.
+    assert len(tiles) == 2 * 2 * 4
+    got_blocks = np.concatenate([tl.blocks() for tl in tiles])
+    got_coefs = np.concatenate([tl.coefs for tl in tiles])
+    order = np.lexsort(got_blocks.T[::-1])
+    assert np.array_equal(got_blocks[order], blocks)
+    assert np.array_equal(got_coefs[order], coefs)
+    for tl in tiles:
+        cells = np.argwhere(np.ones((t, t, t), bool)) + np.array(tl.xyz) * t
+        inside = np.all((cells >= lo) & (cells < lo + layer.shape), axis=1)
+        states = tl.layer.reshape(-1)
+        assert (states[~inside] == godct.UNKNOWN).all()
+        c = cells[inside] - lo
+        assert np.array_equal(states[inside], layer[c[:, 0], c[:, 1], c[:, 2]])

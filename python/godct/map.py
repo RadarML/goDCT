@@ -13,7 +13,7 @@ from functools import cached_property
 
 import numpy as np
 import yaml
-from jaxtyping import Float64, Int8, Int16, UInt32, UInt64
+from jaxtyping import Float64, Int8, Int16, Int64, UInt32, UInt64
 
 from ._native import Tables
 
@@ -102,6 +102,54 @@ class Tile:
         t = self.layer.shape[0]
         local = np.argwhere(self.layer == OCCUPIED)
         return np.asarray(self.xyz, dtype=np.int64) * t + local
+
+
+def cut_tiles(
+    blocks: Int64[np.ndarray, "block 3"], coefs: Int16[np.ndarray, "block k"],
+    layer: Int8[np.ndarray, "x y z"], lo: Int64[np.ndarray, "3"], t: int,
+) -> list[Tile]:
+    """Cut the blocks and block layer of a box into tiles of `t` blocks.
+
+    Returns every tile that the box overlaps, on the world grid. Cells of a
+    tile outside the box are UNKNOWN, so tiles that the box barely touches
+    may be all UNKNOWN; [MapWriter.add_submap][godct.MapWriter.add_submap]
+    drops those.
+
+    Args:
+        blocks: world index of each stored block, sorted with z fastest.
+        coefs: the blocks' quantized coefficients, in the same order.
+        layer: block-layer states of a box of cells, OCCUPIED exactly at
+            `blocks`.
+        lo: world block index of `layer[0, 0, 0]`.
+        t: tile edge in blocks.
+    """
+    lo = np.asarray(lo, dtype=np.int64)
+    hi = lo + np.array(layer.shape)
+    first, last = lo // t, (hi - 1) // t
+    tile_of = np.asarray(blocks, dtype=np.int64) // t
+    # Sorted blocks stay sorted within each tile, which is the tile's C
+    # order of its OCCUPIED cells.
+    order = np.lexsort((tile_of[:, 2], tile_of[:, 1], tile_of[:, 0]))
+    keys, starts = np.unique(tile_of[order], axis=0, return_index=True)
+    ends = list(starts[1:]) + [len(order)]
+    rows = {_index(key): order[a:b]
+            for key, a, b in zip(keys.tolist(), starts, ends)}
+    tiles = []
+    for tx in range(first[0], last[0] + 1):
+        for ty in range(first[1], last[1] + 1):
+            for tz in range(first[2], last[2] + 1):
+                origin = np.array([tx, ty, tz]) * t
+                a = np.maximum(origin, lo)
+                b = np.minimum(origin + t, hi)
+                tl = np.full((t, t, t), UNKNOWN, np.int8)
+                tl[a[0] - origin[0]:b[0] - origin[0],
+                   a[1] - origin[1]:b[1] - origin[1],
+                   a[2] - origin[2]:b[2] - origin[2]] = layer[
+                    a[0] - lo[0]:b[0] - lo[0], a[1] - lo[1]:b[1] - lo[1],
+                    a[2] - lo[2]:b[2] - lo[2]]
+                r = rows.get((tx, ty, tz), np.zeros(0, np.int64))
+                tiles.append(Tile(xyz=(tx, ty, tz), layer=tl, coefs=coefs[r]))
+    return tiles
 
 
 class MapWriter:

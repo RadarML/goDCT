@@ -17,10 +17,11 @@ from .map import (
     MapParams,
     MapWriter,
     Tile,
+    cut_tiles,
 )
 
 __all__ = [
     "OCCUPIED", "UNKNOWN", "UNOCCUPIED", "VERSION", "Map", "MapParams",
     "MapWriter", "Tables", "Tile", "__version__", "decode_blocks",
-    "encode_blocks", "fit", "quantize",
+    "cut_tiles", "encode_blocks", "fit", "quantize",
 ]
