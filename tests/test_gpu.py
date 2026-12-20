@@ -62,3 +62,26 @@ def test_fit_matches_numpy(device: str) -> None:
     # Rounding can go either way where a coefficient lies near a half step.
     assert np.abs(q.cpu().numpy().astype(int) - q_want).max() <= 1
     assert np.mean(q.cpu().numpy() != q_want) < 0.01
+
+
+@pytest.mark.parametrize("device", DEVICES)
+def test_labels(device: str) -> None:
+    # Two blocks along z hold a plane between voxels 11 and 12, positive
+    # above; a stored block, an unstored empty one and an unknown one along
+    # x.
+    voxel = 0.02
+    z = torch.arange(16, device=device)
+    values = torch.full((24, 8, 16), torch.nan, device=device)
+    values[:8] = ((z - 11.5) * voxel).expand(8, 8, 16)
+    layer = torch.tensor(
+        [[[OCCUPIED, OCCUPIED]], [[UNOCCUPIED, UNOCCUPIED]],
+         [[UNKNOWN, UNKNOWN]]], dtype=torch.int8)
+    got = gpu.labels(values, layer).cpu()
+    assert got.dtype == torch.int8
+    assert (got[:8, :, 12:] == gpu.Label.EMPTY).all()
+    assert (got[:8, :, 11] == gpu.Label.SURFACE).all()
+    assert (got[:8, :, :11] == gpu.Label.UNKNOWN).all()
+    assert (got[8:16] == gpu.Label.EMPTY).all()
+    assert (got[16:] == gpu.Label.UNKNOWN).all()
+    with pytest.raises(ValueError):
+        gpu.labels(values[:, :, :8], layer)

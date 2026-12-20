@@ -3,8 +3,9 @@
 Entropy decoding is serial and runs on the CPU ([Map.tile][godct.Map.tile]);
 it yields each tile's block layer and quantized coefficients. This module
 does the parallel parts: dequantization and the inverse DCT
-(`spec.md`, Section 9), placing blocks in a dense grid, and the encoder's
-coefficient fit (Annex A.2), as batched matrix products.
+(`spec.md`, Section 9), placing blocks in a dense grid, labelling decoded
+voxels (Section 10), and the encoder's coefficient fit (Annex A.2), as
+batched matrix products.
 
 Values match the numpy functions of [godct.encode][godct.encode] to float32
 rounding. Leave TF32 matrix products off (torch's default): their 10-bit
@@ -12,13 +13,15 @@ mantissa exceeds the decoding tolerance of `spec.md`, Section 9.3.
 """
 
 import math
+from enum import IntEnum
 
 import torch
 from jaxtyping import Float, Int8, Int16
 from torch import Tensor
+from torch.nn.functional import max_pool3d
 
 from . import dct
-from .map import OCCUPIED
+from .map import OCCUPIED, UNOCCUPIED
 
 
 def basis(
@@ -72,6 +75,53 @@ def dense_tile(
     blocks[occupied.to(coefs.device)] = decode_blocks(
         coefs, mu, step).view(-1, 8, 8, 8)
     return out
+
+
+class Label(IntEnum):
+    """What a decoded voxel holds (`spec.md`, Section 10)."""
+
+    EMPTY = 0
+    """Seen empty: a positive value, or a block seen empty."""
+    SURFACE = 1
+    """The one-voxel layer behind the surface: a negative value sharing a
+    marching-cubes cell with a positive one. It places the surface; it does
+    not say that the space is occupied."""
+    UNKNOWN = 2
+    """Any other negative value, or a block not seen empty."""
+
+
+def labels(
+    values: Float[Tensor, "x y z"], layer: Int8[Tensor, "cx cy cz"],
+) -> Int8[Tensor, "x y z"]:
+    """Label each voxel of a dense grid as [Label][godct.gpu.Label] says.
+
+    A voxel shares a marching-cubes cell (2 x 2 x 2 voxels) with the voxels
+    of its 3 x 3 x 3 neighbourhood. Voxels on the border of the grid see
+    only the neighbours inside it, so decode a margin of one voxel around a
+    region to label all of it as the whole map would.
+
+    Args:
+        values: decoded values, NaN in blocks that are not stored, as
+            [dense_tile][godct.gpu.dense_tile] gives them.
+        layer: the block layer of the same region, one cell per 8 x 8 x 8
+            voxels of `values`.
+    """
+    if tuple(values.shape) != tuple(8 * n for n in layer.shape):
+        raise ValueError(
+            f"values of shape {tuple(values.shape)} for a layer of shape "
+            f"{tuple(layer.shape)}")
+    positive = values > 0
+    near = max_pool3d(
+        positive[None, None].float(), 3, stride=1, padding=1)[0, 0] > 0
+    out = torch.where(
+        positive, Label.EMPTY,
+        torch.where(near, Label.SURFACE, Label.UNKNOWN)).to(torch.int8)
+    cells = layer.to(values.device)
+    for axis in range(3):
+        cells = cells.repeat_interleave(8, dim=axis)
+    unstored = torch.where(
+        cells == UNOCCUPIED, Label.EMPTY, Label.UNKNOWN).to(torch.int8)
+    return torch.where(torch.isnan(values), unstored, out)
 
 
 def fit(
