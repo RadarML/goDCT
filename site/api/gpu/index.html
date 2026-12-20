@@ -1,0 +1,1671 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A sparse signed distance field codec">
+      
+      
+      
+        <link rel="canonical" href="https://radarml.github.io/go-dct/api/gpu/">
+      
+      
+      
+      
+        <link rel="prev" href="../godct/">
+      
+      
+        <link rel="next" href="../mesh/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>godct.gpu - goDCT</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+  
+  
+  
+  
+  <style>:root{--md-annotation-icon:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M22%2012a10%2010%200%200%201-10%2010A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010M6%2013h8l-3.5%203.5%201.42%201.42L17.84%2012l-5.92-5.92L10.5%207.5%2014%2011H6z%22/%3E%3C/svg%3E');}</style>
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7Cmonospace:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"monospace"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="goDCT" class="md-header__button md-logo" aria-label="goDCT" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            goDCT
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              godct.gpu
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="deep-purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="deep-purple"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/RadarML/go-dct" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    RadarML/go-dct
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="goDCT" class="md-nav__button md-logo" aria-label="goDCT" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"/></svg>
+
+    </a>
+    goDCT
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/RadarML/go-dct" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    RadarML/go-dct
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Format Specification
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../godct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  godct
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  godct.gpu
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  godct.gpu
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.Label" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Label
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Label">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#godct.gpu.Label.EMPTY" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EMPTY
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#godct.gpu.Label.SURFACE" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SURFACE
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#godct.gpu.Label.UNKNOWN" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        UNKNOWN
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.basis" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        basis
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.decode_blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        decode_blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.dense_tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        dense_tile
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.encode_blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        encode_blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fit
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.quantize" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        quantize
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  godct.mesh
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../develop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.Label" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Label
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Label">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#godct.gpu.Label.EMPTY" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        EMPTY
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#godct.gpu.Label.SURFACE" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SURFACE
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#godct.gpu.Label.UNKNOWN" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        UNKNOWN
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.basis" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        basis
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.decode_blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        decode_blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.dense_tile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        dense_tile
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.encode_blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        encode_blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.fit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        fit
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#godct.gpu.quantize" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        quantize
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h1 id="godct.gpu" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <span class="doc doc-object-name doc-module-name">godct.gpu</span>
+
+
+<a href="#godct.gpu" class="headerlink" title="Permanent link">&para;</a></h1>
+
+    <div class="doc doc-contents first">
+
+        <p>Decoding and fitting blocks with torch, on any device (needs <code>torch</code>).</p>
+<p>Entropy decoding is serial and runs on the CPU (<a class="autorefs autorefs-internal" title="            tile" href="../godct/#godct.map.Map.tile">Map.tile</a>);
+it yields each tile's block layer and quantized coefficients. This module
+does the parallel parts: dequantization and the inverse DCT
+(<code>spec.md</code>, Section 9), placing blocks in a dense grid, labelling decoded
+voxels (Section 10), and the encoder's coefficient fit (Annex A.2), as
+batched matrix products.</p>
+<p>Values match the numpy functions of <a class="autorefs autorefs-internal" title="            godct.encode" href="../godct/#godct.encode">godct.encode</a> to float32
+rounding. Leave TF32 matrix products off (torch's default): their 10-bit
+mantissa exceeds the decoding tolerance of <code>spec.md</code>, Section 9.3.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="godct.gpu.Label" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">godct.gpu.Label</span>
+
+
+<a href="#godct.gpu.Label" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-external" title="enum.IntEnum" href="https://docs.python.org/3/library/enum.html#enum.IntEnum">IntEnum</a></code></p>
+
+
+
+        <p>What a decoded voxel holds (<code>spec.md</code>, Section 10).</p>
+
+
+
+
+
+
+
+
+              <details class="mkdocstrings-source">
+                <summary>Source code in <code>python/godct/gpu.py</code></summary>
+                <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-80">80</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-81">81</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-82">82</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-83">83</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-84">84</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-85">85</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-86">86</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-87">87</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-88">88</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-89">89</a></span>
+<span class="normal"><a href="#godct.gpu.Label--source--__codelineno-0-90">90</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.Label--source--__span-0-80"><a id="godct.gpu.Label--source--__codelineno-0-80" name="godct.gpu.Label--source--__codelineno-0-80"></a><span class="k">class</span><span class="w"> </span><span class="nc">Label</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+</span><span id="godct.gpu.Label--source--__span-0-81"><a id="godct.gpu.Label--source--__codelineno-0-81" name="godct.gpu.Label--source--__codelineno-0-81"></a><span class="w">    </span><span class="sd">"""What a decoded voxel holds (`spec.md`, Section 10)."""</span>
+</span><span id="godct.gpu.Label--source--__span-0-82"><a id="godct.gpu.Label--source--__codelineno-0-82" name="godct.gpu.Label--source--__codelineno-0-82"></a>
+</span><span id="godct.gpu.Label--source--__span-0-83"><a id="godct.gpu.Label--source--__codelineno-0-83" name="godct.gpu.Label--source--__codelineno-0-83"></a>    <span class="n">EMPTY</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span id="godct.gpu.Label--source--__span-0-84"><a id="godct.gpu.Label--source--__codelineno-0-84" name="godct.gpu.Label--source--__codelineno-0-84"></a><span class="w">    </span><span class="sd">"""Seen empty: a positive value, or a block seen empty."""</span>
+</span><span id="godct.gpu.Label--source--__span-0-85"><a id="godct.gpu.Label--source--__codelineno-0-85" name="godct.gpu.Label--source--__codelineno-0-85"></a>    <span class="n">SURFACE</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span id="godct.gpu.Label--source--__span-0-86"><a id="godct.gpu.Label--source--__codelineno-0-86" name="godct.gpu.Label--source--__codelineno-0-86"></a><span class="w">    </span><span class="sd">"""The one-voxel layer behind the surface: a negative value sharing a</span>
+</span><span id="godct.gpu.Label--source--__span-0-87"><a id="godct.gpu.Label--source--__codelineno-0-87" name="godct.gpu.Label--source--__codelineno-0-87"></a><span class="sd">    marching-cubes cell with a positive one. It places the surface; it does</span>
+</span><span id="godct.gpu.Label--source--__span-0-88"><a id="godct.gpu.Label--source--__codelineno-0-88" name="godct.gpu.Label--source--__codelineno-0-88"></a><span class="sd">    not say that the space is occupied."""</span>
+</span><span id="godct.gpu.Label--source--__span-0-89"><a id="godct.gpu.Label--source--__codelineno-0-89" name="godct.gpu.Label--source--__codelineno-0-89"></a>    <span class="n">UNKNOWN</span> <span class="o">=</span> <span class="mi">2</span>
+</span><span id="godct.gpu.Label--source--__span-0-90"><a id="godct.gpu.Label--source--__codelineno-0-90" name="godct.gpu.Label--source--__codelineno-0-90"></a><span class="w">    </span><span class="sd">"""Any other negative value, or a block not seen empty."""</span>
+</span></code></pre></div></td></tr></table></div>
+              </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="godct.gpu.Label.EMPTY" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">EMPTY</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#godct.gpu.Label.EMPTY" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">EMPTY</span> <span class="o">=</span> <span class="mi">0</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Seen empty: a positive value, or a block seen empty.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="godct.gpu.Label.SURFACE" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">SURFACE</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#godct.gpu.Label.SURFACE" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">SURFACE</span> <span class="o">=</span> <span class="mi">1</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>The one-voxel layer behind the surface: a negative value sharing a
+marching-cubes cell with a positive one. It places the surface; it does
+not say that the space is occupied.</p>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h3 id="godct.gpu.Label.UNKNOWN" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">UNKNOWN</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-class-attribute"><code>class-attribute</code></small>
+      <small class="doc doc-label doc-label-instance-attribute"><code>instance-attribute</code></small>
+  </span>
+
+<a href="#godct.gpu.Label.UNKNOWN" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">UNKNOWN</span> <span class="o">=</span> <span class="mi">2</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Any other negative value, or a block not seen empty.</p>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="godct.gpu.basis" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">godct.gpu.basis</span>
+
+
+<a href="#godct.gpu.basis" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">basis</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">k</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n"><span title="torch.device">device</span></span> <span class="o">|</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">dtype</span><span class="p">:</span> <span class="n"><span title="torch.dtype">dtype</span></span> <span class="o">=</span> <span class="n"><span title="torch.float32">float32</span></span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"k 512"</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p><a class="autorefs autorefs-internal" title="            godct.dct.basis
+
+
+  
+      cached
+  " href="../godct/#godct.dct.basis">dct.basis</a> as a tensor.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>python/godct/gpu.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.basis--source--__codelineno-0-27">27</a></span>
+<span class="normal"><a href="#godct.gpu.basis--source--__codelineno-0-28">28</a></span>
+<span class="normal"><a href="#godct.gpu.basis--source--__codelineno-0-29">29</a></span>
+<span class="normal"><a href="#godct.gpu.basis--source--__codelineno-0-30">30</a></span>
+<span class="normal"><a href="#godct.gpu.basis--source--__codelineno-0-31">31</a></span>
+<span class="normal"><a href="#godct.gpu.basis--source--__codelineno-0-32">32</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.basis--source--__span-0-27"><a id="godct.gpu.basis--source--__codelineno-0-27" name="godct.gpu.basis--source--__codelineno-0-27"></a><span class="k">def</span><span class="w"> </span><span class="nf">basis</span><span class="p">(</span>
+</span><span id="godct.gpu.basis--source--__span-0-28"><a id="godct.gpu.basis--source--__codelineno-0-28" name="godct.gpu.basis--source--__codelineno-0-28"></a>    <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="godct.gpu.basis--source--__span-0-29"><a id="godct.gpu.basis--source--__codelineno-0-29" name="godct.gpu.basis--source--__codelineno-0-29"></a>    <span class="n">dtype</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">dtype</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span>
+</span><span id="godct.gpu.basis--source--__span-0-30"><a id="godct.gpu.basis--source--__codelineno-0-30" name="godct.gpu.basis--source--__codelineno-0-30"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"k 512"</span><span class="p">]:</span>
+</span><span id="godct.gpu.basis--source--__span-0-31"><a id="godct.gpu.basis--source--__codelineno-0-31" name="godct.gpu.basis--source--__codelineno-0-31"></a><span class="w">    </span><span class="sd">"""[dct.basis][godct.dct.basis] as a tensor."""</span>
+</span><span id="godct.gpu.basis--source--__span-0-32"><a id="godct.gpu.basis--source--__codelineno-0-32" name="godct.gpu.basis--source--__codelineno-0-32"></a>    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="n">dct</span><span class="o">.</span><span class="n">basis</span><span class="p">(</span><span class="n">k</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">dtype</span><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="godct.gpu.decode_blocks" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">godct.gpu.decode_blocks</span>
+
+
+<a href="#godct.gpu.decode_blocks" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">decode_blocks</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">coefs</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Int16">Int16</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">],</span> <span class="n">mu</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"n 512"</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Signed distances in metres of blocks, from quantized coefficients.</p>
+<p>Voxel i of a block is local voxel (x, y, z) with i = 64 x + 8 y + z.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>python/godct/gpu.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-35">35</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-36">36</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-37">37</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-38">38</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-39">39</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-40">40</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-41">41</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-42">42</a></span>
+<span class="normal"><a href="#godct.gpu.decode_blocks--source--__codelineno-0-43">43</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.decode_blocks--source--__span-0-35"><a id="godct.gpu.decode_blocks--source--__codelineno-0-35" name="godct.gpu.decode_blocks--source--__codelineno-0-35"></a><span class="k">def</span><span class="w"> </span><span class="nf">decode_blocks</span><span class="p">(</span>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-36"><a id="godct.gpu.decode_blocks--source--__codelineno-0-36" name="godct.gpu.decode_blocks--source--__codelineno-0-36"></a>    <span class="n">coefs</span><span class="p">:</span> <span class="n">Int16</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">],</span> <span class="n">mu</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-37"><a id="godct.gpu.decode_blocks--source--__codelineno-0-37" name="godct.gpu.decode_blocks--source--__codelineno-0-37"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n 512"</span><span class="p">]:</span>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-38"><a id="godct.gpu.decode_blocks--source--__codelineno-0-38" name="godct.gpu.decode_blocks--source--__codelineno-0-38"></a><span class="w">    </span><span class="sd">"""Signed distances in metres of blocks, from quantized coefficients.</span>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-39"><a id="godct.gpu.decode_blocks--source--__codelineno-0-39" name="godct.gpu.decode_blocks--source--__codelineno-0-39"></a>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-40"><a id="godct.gpu.decode_blocks--source--__codelineno-0-40" name="godct.gpu.decode_blocks--source--__codelineno-0-40"></a><span class="sd">    Voxel i of a block is local voxel (x, y, z) with i = 64 x + 8 y + z.</span>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-41"><a id="godct.gpu.decode_blocks--source--__codelineno-0-41" name="godct.gpu.decode_blocks--source--__codelineno-0-41"></a><span class="sd">    """</span>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-42"><a id="godct.gpu.decode_blocks--source--__codelineno-0-42" name="godct.gpu.decode_blocks--source--__codelineno-0-42"></a>    <span class="n">x</span> <span class="o">=</span> <span class="n">coefs</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span> <span class="o">*</span> <span class="n">step</span>
+</span><span id="godct.gpu.decode_blocks--source--__span-0-43"><a id="godct.gpu.decode_blocks--source--__codelineno-0-43" name="godct.gpu.decode_blocks--source--__codelineno-0-43"></a>    <span class="k">return</span> <span class="n">mu</span> <span class="o">*</span> <span class="p">(</span><span class="n">x</span> <span class="o">@</span> <span class="n">basis</span><span class="p">(</span><span class="n">coefs</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">coefs</span><span class="o">.</span><span class="n">device</span><span class="p">))</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="godct.gpu.dense_tile" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">godct.gpu.dense_tile</span>
+
+
+<a href="#godct.gpu.dense_tile" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">dense_tile</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Int8">Int8</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"t t t"</span><span class="p">],</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">coefs</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Int16">Int16</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">],</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">mu</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">step</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"x y z"</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Decode one tile into a dense grid of signed distances in metres.</p>
+<p>The grid has 8 voxels per cell of <code>layer</code> on each axis; voxel (x, y, z)
+of the grid is voxel <code>8 T t + (x, y, z)</code> of the world grid, for tile
+index t and tile edge T blocks. Voxels of blocks that are not stored are
+NaN: <code>layer</code> tells whether they were seen empty or are unknown.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="jaxtyping.Int8">Int8</span>[<span title="torch.Tensor">Tensor</span>, &#39;t t t&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the tile's block layer, as <a class="autorefs autorefs-internal" title="            layer" href="../godct/#godct.map.Map.layer">Map.layer</a> gives
+it.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>coefs</code>
+            </td>
+            <td>
+                  <code><span title="jaxtyping.Int16">Int16</span>[<span title="torch.Tensor">Tensor</span>, &#39;n k&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the tile's quantized coefficients, one row per OCCUPIED cell
+of <code>layer</code> in C order.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>mu</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>normalization of values, in metres (<code>MapParams.mu</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>step</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>quantizer step (<code>MapParams.step</code>).</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>python/godct/gpu.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-46">46</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-47">47</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-48">48</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-49">49</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-50">50</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-51">51</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-52">52</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-53">53</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-54">54</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-55">55</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-56">56</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-57">57</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-58">58</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-59">59</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-60">60</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-61">61</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-62">62</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-63">63</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-64">64</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-65">65</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-66">66</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-67">67</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-68">68</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-69">69</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-70">70</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-71">71</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-72">72</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-73">73</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-74">74</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-75">75</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-76">76</a></span>
+<span class="normal"><a href="#godct.gpu.dense_tile--source--__codelineno-0-77">77</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.dense_tile--source--__span-0-46"><a id="godct.gpu.dense_tile--source--__codelineno-0-46" name="godct.gpu.dense_tile--source--__codelineno-0-46"></a><span class="k">def</span><span class="w"> </span><span class="nf">dense_tile</span><span class="p">(</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-47"><a id="godct.gpu.dense_tile--source--__codelineno-0-47" name="godct.gpu.dense_tile--source--__codelineno-0-47"></a>    <span class="n">layer</span><span class="p">:</span> <span class="n">Int8</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"t t t"</span><span class="p">],</span> <span class="n">coefs</span><span class="p">:</span> <span class="n">Int16</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">],</span> <span class="n">mu</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-48"><a id="godct.gpu.dense_tile--source--__codelineno-0-48" name="godct.gpu.dense_tile--source--__codelineno-0-48"></a>    <span class="n">step</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-49"><a id="godct.gpu.dense_tile--source--__codelineno-0-49" name="godct.gpu.dense_tile--source--__codelineno-0-49"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"x y z"</span><span class="p">]:</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-50"><a id="godct.gpu.dense_tile--source--__codelineno-0-50" name="godct.gpu.dense_tile--source--__codelineno-0-50"></a><span class="w">    </span><span class="sd">"""Decode one tile into a dense grid of signed distances in metres.</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-51"><a id="godct.gpu.dense_tile--source--__codelineno-0-51" name="godct.gpu.dense_tile--source--__codelineno-0-51"></a>
+</span><span id="godct.gpu.dense_tile--source--__span-0-52"><a id="godct.gpu.dense_tile--source--__codelineno-0-52" name="godct.gpu.dense_tile--source--__codelineno-0-52"></a><span class="sd">    The grid has 8 voxels per cell of `layer` on each axis; voxel (x, y, z)</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-53"><a id="godct.gpu.dense_tile--source--__codelineno-0-53" name="godct.gpu.dense_tile--source--__codelineno-0-53"></a><span class="sd">    of the grid is voxel `8 T t + (x, y, z)` of the world grid, for tile</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-54"><a id="godct.gpu.dense_tile--source--__codelineno-0-54" name="godct.gpu.dense_tile--source--__codelineno-0-54"></a><span class="sd">    index t and tile edge T blocks. Voxels of blocks that are not stored are</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-55"><a id="godct.gpu.dense_tile--source--__codelineno-0-55" name="godct.gpu.dense_tile--source--__codelineno-0-55"></a><span class="sd">    NaN: `layer` tells whether they were seen empty or are unknown.</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-56"><a id="godct.gpu.dense_tile--source--__codelineno-0-56" name="godct.gpu.dense_tile--source--__codelineno-0-56"></a>
+</span><span id="godct.gpu.dense_tile--source--__span-0-57"><a id="godct.gpu.dense_tile--source--__codelineno-0-57" name="godct.gpu.dense_tile--source--__codelineno-0-57"></a><span class="sd">    Args:</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-58"><a id="godct.gpu.dense_tile--source--__codelineno-0-58" name="godct.gpu.dense_tile--source--__codelineno-0-58"></a><span class="sd">        layer: the tile's block layer, as [Map.layer][godct.Map.layer] gives</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-59"><a id="godct.gpu.dense_tile--source--__codelineno-0-59" name="godct.gpu.dense_tile--source--__codelineno-0-59"></a><span class="sd">            it.</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-60"><a id="godct.gpu.dense_tile--source--__codelineno-0-60" name="godct.gpu.dense_tile--source--__codelineno-0-60"></a><span class="sd">        coefs: the tile's quantized coefficients, one row per OCCUPIED cell</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-61"><a id="godct.gpu.dense_tile--source--__codelineno-0-61" name="godct.gpu.dense_tile--source--__codelineno-0-61"></a><span class="sd">            of `layer` in C order.</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-62"><a id="godct.gpu.dense_tile--source--__codelineno-0-62" name="godct.gpu.dense_tile--source--__codelineno-0-62"></a><span class="sd">        mu: normalization of values, in metres (`MapParams.mu`).</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-63"><a id="godct.gpu.dense_tile--source--__codelineno-0-63" name="godct.gpu.dense_tile--source--__codelineno-0-63"></a><span class="sd">        step: quantizer step (`MapParams.step`).</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-64"><a id="godct.gpu.dense_tile--source--__codelineno-0-64" name="godct.gpu.dense_tile--source--__codelineno-0-64"></a><span class="sd">    """</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-65"><a id="godct.gpu.dense_tile--source--__codelineno-0-65" name="godct.gpu.dense_tile--source--__codelineno-0-65"></a>    <span class="n">t</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-66"><a id="godct.gpu.dense_tile--source--__codelineno-0-66" name="godct.gpu.dense_tile--source--__codelineno-0-66"></a>    <span class="n">occupied</span> <span class="o">=</span> <span class="n">layer</span> <span class="o">==</span> <span class="n">OCCUPIED</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-67"><a id="godct.gpu.dense_tile--source--__codelineno-0-67" name="godct.gpu.dense_tile--source--__codelineno-0-67"></a>    <span class="k">if</span> <span class="nb">int</span><span class="p">(</span><span class="n">occupied</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">!=</span> <span class="n">coefs</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-68"><a id="godct.gpu.dense_tile--source--__codelineno-0-68" name="godct.gpu.dense_tile--source--__codelineno-0-68"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-69"><a id="godct.gpu.dense_tile--source--__codelineno-0-69" name="godct.gpu.dense_tile--source--__codelineno-0-69"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">coefs</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> coefficient rows for "</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-70"><a id="godct.gpu.dense_tile--source--__codelineno-0-70" name="godct.gpu.dense_tile--source--__codelineno-0-70"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">occupied</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> OCCUPIED cells"</span><span class="p">)</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-71"><a id="godct.gpu.dense_tile--source--__codelineno-0-71" name="godct.gpu.dense_tile--source--__codelineno-0-71"></a>    <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">8</span> <span class="o">*</span> <span class="n">t</span><span class="p">,)</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">coefs</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-72"><a id="godct.gpu.dense_tile--source--__codelineno-0-72" name="godct.gpu.dense_tile--source--__codelineno-0-72"></a>    <span class="c1"># View the grid as [cell x, cell y, cell z, voxel x, voxel y, voxel z] to</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-73"><a id="godct.gpu.dense_tile--source--__codelineno-0-73" name="godct.gpu.dense_tile--source--__codelineno-0-73"></a>    <span class="c1"># write every stored block in place.</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-74"><a id="godct.gpu.dense_tile--source--__codelineno-0-74" name="godct.gpu.dense_tile--source--__codelineno-0-74"></a>    <span class="n">blocks</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">permute</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-75"><a id="godct.gpu.dense_tile--source--__codelineno-0-75" name="godct.gpu.dense_tile--source--__codelineno-0-75"></a>    <span class="n">blocks</span><span class="p">[</span><span class="n">occupied</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">coefs</span><span class="o">.</span><span class="n">device</span><span class="p">)]</span> <span class="o">=</span> <span class="n">decode_blocks</span><span class="p">(</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-76"><a id="godct.gpu.dense_tile--source--__codelineno-0-76" name="godct.gpu.dense_tile--source--__codelineno-0-76"></a>        <span class="n">coefs</span><span class="p">,</span> <span class="n">mu</span><span class="p">,</span> <span class="n">step</span><span class="p">)</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+</span><span id="godct.gpu.dense_tile--source--__span-0-77"><a id="godct.gpu.dense_tile--source--__codelineno-0-77" name="godct.gpu.dense_tile--source--__codelineno-0-77"></a>    <span class="k">return</span> <span class="n">out</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="godct.gpu.encode_blocks" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">godct.gpu.encode_blocks</span>
+
+
+<a href="#godct.gpu.encode_blocks" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">encode_blocks</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">distances</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"n 512"</span><span class="p">],</span> <span class="n">mu</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="jaxtyping.Int16">Int16</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Quantized coefficients of blocks of signed distances in metres.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>python/godct/gpu.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.encode_blocks--source--__codelineno-0-172">172</a></span>
+<span class="normal"><a href="#godct.gpu.encode_blocks--source--__codelineno-0-173">173</a></span>
+<span class="normal"><a href="#godct.gpu.encode_blocks--source--__codelineno-0-174">174</a></span>
+<span class="normal"><a href="#godct.gpu.encode_blocks--source--__codelineno-0-175">175</a></span>
+<span class="normal"><a href="#godct.gpu.encode_blocks--source--__codelineno-0-176">176</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.encode_blocks--source--__span-0-172"><a id="godct.gpu.encode_blocks--source--__codelineno-0-172" name="godct.gpu.encode_blocks--source--__codelineno-0-172"></a><span class="k">def</span><span class="w"> </span><span class="nf">encode_blocks</span><span class="p">(</span>
+</span><span id="godct.gpu.encode_blocks--source--__span-0-173"><a id="godct.gpu.encode_blocks--source--__codelineno-0-173" name="godct.gpu.encode_blocks--source--__codelineno-0-173"></a>    <span class="n">distances</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n 512"</span><span class="p">],</span> <span class="n">mu</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span id="godct.gpu.encode_blocks--source--__span-0-174"><a id="godct.gpu.encode_blocks--source--__codelineno-0-174" name="godct.gpu.encode_blocks--source--__codelineno-0-174"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Int16</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">]:</span>
+</span><span id="godct.gpu.encode_blocks--source--__span-0-175"><a id="godct.gpu.encode_blocks--source--__codelineno-0-175" name="godct.gpu.encode_blocks--source--__codelineno-0-175"></a><span class="w">    </span><span class="sd">"""Quantized coefficients of blocks of signed distances in metres."""</span>
+</span><span id="godct.gpu.encode_blocks--source--__span-0-176"><a id="godct.gpu.encode_blocks--source--__codelineno-0-176" name="godct.gpu.encode_blocks--source--__codelineno-0-176"></a>    <span class="k">return</span> <span class="n">quantize</span><span class="p">(</span><span class="n">fit</span><span class="p">(</span><span class="n">distances</span> <span class="o">/</span> <span class="n">mu</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="n">step</span><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="godct.gpu.fit" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">godct.gpu.fit</span>
+
+
+<a href="#godct.gpu.fit" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">fit</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">r</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"n 512"</span><span class="p">],</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">k</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span><span class="p">,</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">iters</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span> <span class="o">=</span> <span class="mi">40</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">ridge</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">near_weight</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span> <span class="o">=</span> <span class="mf">64.0</span><span class="p">,</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">far_weight</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">chunk</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#int">int</a></span> <span class="o">=</span> <span class="mi">65536</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Fit each block's first <code>k</code> coefficients by weighted least squares.</p>
+<p>The torch version of <a class="autorefs autorefs-internal" title="            godct.encode.fit" href="../godct/#godct.encode.fit">godct.encode.fit</a>, with the same
+arguments; see there for the objective.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>python/godct/gpu.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-127">127</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-128">128</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-129">129</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-130">130</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-131">131</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-132">132</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-133">133</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-134">134</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-135">135</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-136">136</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-137">137</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-138">138</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-139">139</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-140">140</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-141">141</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-142">142</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-143">143</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-144">144</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-145">145</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-146">146</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-147">147</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-148">148</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-149">149</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-150">150</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-151">151</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-152">152</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-153">153</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-154">154</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-155">155</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-156">156</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-157">157</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-158">158</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-159">159</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-160">160</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-161">161</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-162">162</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-163">163</a></span>
+<span class="normal"><a href="#godct.gpu.fit--source--__codelineno-0-164">164</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.fit--source--__span-0-127"><a id="godct.gpu.fit--source--__codelineno-0-127" name="godct.gpu.fit--source--__codelineno-0-127"></a><span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span>
+</span><span id="godct.gpu.fit--source--__span-0-128"><a id="godct.gpu.fit--source--__codelineno-0-128" name="godct.gpu.fit--source--__codelineno-0-128"></a>    <span class="n">r</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n 512"</span><span class="p">],</span> <span class="n">k</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">iters</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">40</span><span class="p">,</span> <span class="n">ridge</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
+</span><span id="godct.gpu.fit--source--__span-0-129"><a id="godct.gpu.fit--source--__codelineno-0-129" name="godct.gpu.fit--source--__codelineno-0-129"></a>    <span class="n">near_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">64.0</span><span class="p">,</span> <span class="n">far_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span> <span class="n">chunk</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">65536</span><span class="p">,</span>
+</span><span id="godct.gpu.fit--source--__span-0-130"><a id="godct.gpu.fit--source--__codelineno-0-130" name="godct.gpu.fit--source--__codelineno-0-130"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">]:</span>
+</span><span id="godct.gpu.fit--source--__span-0-131"><a id="godct.gpu.fit--source--__codelineno-0-131" name="godct.gpu.fit--source--__codelineno-0-131"></a><span class="w">    </span><span class="sd">"""Fit each block's first `k` coefficients by weighted least squares.</span>
+</span><span id="godct.gpu.fit--source--__span-0-132"><a id="godct.gpu.fit--source--__codelineno-0-132" name="godct.gpu.fit--source--__codelineno-0-132"></a>
+</span><span id="godct.gpu.fit--source--__span-0-133"><a id="godct.gpu.fit--source--__codelineno-0-133" name="godct.gpu.fit--source--__codelineno-0-133"></a><span class="sd">    The torch version of [godct.encode.fit][godct.encode.fit], with the same</span>
+</span><span id="godct.gpu.fit--source--__span-0-134"><a id="godct.gpu.fit--source--__codelineno-0-134" name="godct.gpu.fit--source--__codelineno-0-134"></a><span class="sd">    arguments; see there for the objective.</span>
+</span><span id="godct.gpu.fit--source--__span-0-135"><a id="godct.gpu.fit--source--__codelineno-0-135" name="godct.gpu.fit--source--__codelineno-0-135"></a><span class="sd">    """</span>
+</span><span id="godct.gpu.fit--source--__span-0-136"><a id="godct.gpu.fit--source--__codelineno-0-136" name="godct.gpu.fit--source--__codelineno-0-136"></a>    <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-137"><a id="godct.gpu.fit--source--__codelineno-0-137" name="godct.gpu.fit--source--__codelineno-0-137"></a>    <span class="n">bk</span> <span class="o">=</span> <span class="n">basis</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-138"><a id="godct.gpu.fit--source--__codelineno-0-138" name="godct.gpu.fit--source--__codelineno-0-138"></a>    <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="n">k</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-139"><a id="godct.gpu.fit--source--__codelineno-0-139" name="godct.gpu.fit--source--__codelineno-0-139"></a>    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">),</span> <span class="n">chunk</span><span class="p">):</span>
+</span><span id="godct.gpu.fit--source--__span-0-140"><a id="godct.gpu.fit--source--__codelineno-0-140" name="godct.gpu.fit--source--__codelineno-0-140"></a>        <span class="n">ra</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">a</span> <span class="o">+</span> <span class="n">chunk</span><span class="p">]</span>
+</span><span id="godct.gpu.fit--source--__span-0-141"><a id="godct.gpu.fit--source--__codelineno-0-141" name="godct.gpu.fit--source--__codelineno-0-141"></a>        <span class="n">w</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+</span><span id="godct.gpu.fit--source--__span-0-142"><a id="godct.gpu.fit--source--__codelineno-0-142" name="godct.gpu.fit--source--__codelineno-0-142"></a>            <span class="n">ra</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">,</span>
+</span><span id="godct.gpu.fit--source--__span-0-143"><a id="godct.gpu.fit--source--__codelineno-0-143" name="godct.gpu.fit--source--__codelineno-0-143"></a>            <span class="mi">1</span> <span class="o">+</span> <span class="n">near_weight</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">ra</span><span class="o">.</span><span class="n">abs</span><span class="p">())</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">**</span> <span class="mi">4</span><span class="p">,</span>
+</span><span id="godct.gpu.fit--source--__span-0-144"><a id="godct.gpu.fit--source--__codelineno-0-144" name="godct.gpu.fit--source--__codelineno-0-144"></a>            <span class="n">torch</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">ra</span><span class="p">,</span> <span class="n">far_weight</span><span class="p">))</span>
+</span><span id="godct.gpu.fit--source--__span-0-145"><a id="godct.gpu.fit--source--__codelineno-0-145" name="godct.gpu.fit--source--__codelineno-0-145"></a>        <span class="n">x0</span> <span class="o">=</span> <span class="n">ra</span> <span class="o">@</span> <span class="n">bk</span><span class="o">.</span><span class="n">T</span>
+</span><span id="godct.gpu.fit--source--__span-0-146"><a id="godct.gpu.fit--source--__codelineno-0-146" name="godct.gpu.fit--source--__codelineno-0-146"></a>        <span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="n">ra</span><span class="p">)</span> <span class="o">@</span> <span class="n">bk</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">ridge</span> <span class="o">*</span> <span class="n">x0</span>
+</span><span id="godct.gpu.fit--source--__span-0-147"><a id="godct.gpu.fit--source--__codelineno-0-147" name="godct.gpu.fit--source--__codelineno-0-147"></a>
+</span><span id="godct.gpu.fit--source--__span-0-148"><a id="godct.gpu.fit--source--__codelineno-0-148" name="godct.gpu.fit--source--__codelineno-0-148"></a>        <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="n">c</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">w</span><span class="p">:</span> <span class="n">Tensor</span> <span class="o">=</span> <span class="n">w</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
+</span><span id="godct.gpu.fit--source--__span-0-149"><a id="godct.gpu.fit--source--__codelineno-0-149" name="godct.gpu.fit--source--__codelineno-0-149"></a>            <span class="k">return</span> <span class="p">(</span><span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">c</span> <span class="o">@</span> <span class="n">bk</span><span class="p">))</span> <span class="o">@</span> <span class="n">bk</span><span class="o">.</span><span class="n">T</span> <span class="o">+</span> <span class="n">ridge</span> <span class="o">*</span> <span class="n">c</span>
+</span><span id="godct.gpu.fit--source--__span-0-150"><a id="godct.gpu.fit--source--__codelineno-0-150" name="godct.gpu.fit--source--__codelineno-0-150"></a>
+</span><span id="godct.gpu.fit--source--__span-0-151"><a id="godct.gpu.fit--source--__codelineno-0-151" name="godct.gpu.fit--source--__codelineno-0-151"></a>        <span class="n">x</span> <span class="o">=</span> <span class="n">x0</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+</span><span id="godct.gpu.fit--source--__span-0-152"><a id="godct.gpu.fit--source--__codelineno-0-152" name="godct.gpu.fit--source--__codelineno-0-152"></a>        <span class="n">res</span> <span class="o">=</span> <span class="n">b</span> <span class="o">-</span> <span class="n">apply</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-153"><a id="godct.gpu.fit--source--__codelineno-0-153" name="godct.gpu.fit--source--__codelineno-0-153"></a>        <span class="n">p</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+</span><span id="godct.gpu.fit--source--__span-0-154"><a id="godct.gpu.fit--source--__codelineno-0-154" name="godct.gpu.fit--source--__codelineno-0-154"></a>        <span class="n">rs</span> <span class="o">=</span> <span class="p">(</span><span class="n">res</span> <span class="o">*</span> <span class="n">res</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-155"><a id="godct.gpu.fit--source--__codelineno-0-155" name="godct.gpu.fit--source--__codelineno-0-155"></a>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">iters</span><span class="p">):</span>
+</span><span id="godct.gpu.fit--source--__span-0-156"><a id="godct.gpu.fit--source--__codelineno-0-156" name="godct.gpu.fit--source--__codelineno-0-156"></a>            <span class="n">ap</span> <span class="o">=</span> <span class="n">apply</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-157"><a id="godct.gpu.fit--source--__codelineno-0-157" name="godct.gpu.fit--source--__codelineno-0-157"></a>            <span class="n">alpha</span> <span class="o">=</span> <span class="n">rs</span> <span class="o">/</span> <span class="p">(</span><span class="n">p</span> <span class="o">*</span> <span class="n">ap</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-30</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-158"><a id="godct.gpu.fit--source--__codelineno-0-158" name="godct.gpu.fit--source--__codelineno-0-158"></a>            <span class="n">x</span> <span class="o">+=</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">p</span>
+</span><span id="godct.gpu.fit--source--__span-0-159"><a id="godct.gpu.fit--source--__codelineno-0-159" name="godct.gpu.fit--source--__codelineno-0-159"></a>            <span class="n">res</span> <span class="o">-=</span> <span class="n">alpha</span> <span class="o">*</span> <span class="n">ap</span>
+</span><span id="godct.gpu.fit--source--__span-0-160"><a id="godct.gpu.fit--source--__codelineno-0-160" name="godct.gpu.fit--source--__codelineno-0-160"></a>            <span class="n">rn</span> <span class="o">=</span> <span class="p">(</span><span class="n">res</span> <span class="o">*</span> <span class="n">res</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="godct.gpu.fit--source--__span-0-161"><a id="godct.gpu.fit--source--__codelineno-0-161" name="godct.gpu.fit--source--__codelineno-0-161"></a>            <span class="n">p</span> <span class="o">=</span> <span class="n">res</span> <span class="o">+</span> <span class="n">rn</span> <span class="o">/</span> <span class="n">rs</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mf">1e-30</span><span class="p">)</span> <span class="o">*</span> <span class="n">p</span>
+</span><span id="godct.gpu.fit--source--__span-0-162"><a id="godct.gpu.fit--source--__codelineno-0-162" name="godct.gpu.fit--source--__codelineno-0-162"></a>            <span class="n">rs</span> <span class="o">=</span> <span class="n">rn</span>
+</span><span id="godct.gpu.fit--source--__span-0-163"><a id="godct.gpu.fit--source--__codelineno-0-163" name="godct.gpu.fit--source--__codelineno-0-163"></a>        <span class="n">out</span><span class="p">[</span><span class="n">a</span><span class="p">:</span><span class="n">a</span> <span class="o">+</span> <span class="n">chunk</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+</span><span id="godct.gpu.fit--source--__span-0-164"><a id="godct.gpu.fit--source--__codelineno-0-164" name="godct.gpu.fit--source--__codelineno-0-164"></a>    <span class="k">return</span> <span class="n">out</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="godct.gpu.labels" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">godct.gpu.labels</span>
+
+
+<a href="#godct.gpu.labels" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">labels</span><span class="p">(</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">values</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"x y z"</span><span class="p">],</span> <span class="n">layer</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Int8">Int8</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"cx cy cz"</span><span class="p">]</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="jaxtyping.Int8">Int8</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s2">"x y z"</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Label each voxel of a dense grid as <a class="autorefs autorefs-internal" title="            godct.gpu.Label" href="./#godct.gpu.Label">Label</a> says.</p>
+<p>A voxel shares a marching-cubes cell (2 x 2 x 2 voxels) with the voxels
+of its 3 x 3 x 3 neighbourhood. Voxels on the border of the grid see
+only the neighbours inside it, so decode a margin of one voxel around a
+region to label all of it as the whole map would.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>values</code>
+            </td>
+            <td>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="torch.Tensor">Tensor</span>, &#39;x y z&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>decoded values, NaN in blocks that are not stored, as
+<a class="autorefs autorefs-internal" title="            godct.gpu.dense_tile" href="./#godct.gpu.dense_tile">dense_tile</a> gives them.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>layer</code>
+            </td>
+            <td>
+                  <code><span title="jaxtyping.Int8">Int8</span>[<span title="torch.Tensor">Tensor</span>, &#39;cx cy cz&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>the block layer of the same region, one cell per 8 x 8 x 8
+voxels of <code>values</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>python/godct/gpu.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-93"> 93</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-94"> 94</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-95"> 95</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-96"> 96</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-97"> 97</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-98"> 98</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-99"> 99</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-100">100</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-101">101</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-102">102</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-103">103</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-104">104</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-105">105</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-106">106</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-107">107</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-108">108</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-109">109</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-110">110</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-111">111</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-112">112</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-113">113</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-114">114</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-115">115</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-116">116</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-117">117</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-118">118</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-119">119</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-120">120</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-121">121</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-122">122</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-123">123</a></span>
+<span class="normal"><a href="#godct.gpu.labels--source--__codelineno-0-124">124</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.labels--source--__span-0-93"><a id="godct.gpu.labels--source--__codelineno-0-93" name="godct.gpu.labels--source--__codelineno-0-93"></a><span class="k">def</span><span class="w"> </span><span class="nf">labels</span><span class="p">(</span>
+</span><span id="godct.gpu.labels--source--__span-0-94"><a id="godct.gpu.labels--source--__codelineno-0-94" name="godct.gpu.labels--source--__codelineno-0-94"></a>    <span class="n">values</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"x y z"</span><span class="p">],</span> <span class="n">layer</span><span class="p">:</span> <span class="n">Int8</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"cx cy cz"</span><span class="p">],</span>
+</span><span id="godct.gpu.labels--source--__span-0-95"><a id="godct.gpu.labels--source--__codelineno-0-95" name="godct.gpu.labels--source--__codelineno-0-95"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Int8</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"x y z"</span><span class="p">]:</span>
+</span><span id="godct.gpu.labels--source--__span-0-96"><a id="godct.gpu.labels--source--__codelineno-0-96" name="godct.gpu.labels--source--__codelineno-0-96"></a><span class="w">    </span><span class="sd">"""Label each voxel of a dense grid as [Label][godct.gpu.Label] says.</span>
+</span><span id="godct.gpu.labels--source--__span-0-97"><a id="godct.gpu.labels--source--__codelineno-0-97" name="godct.gpu.labels--source--__codelineno-0-97"></a>
+</span><span id="godct.gpu.labels--source--__span-0-98"><a id="godct.gpu.labels--source--__codelineno-0-98" name="godct.gpu.labels--source--__codelineno-0-98"></a><span class="sd">    A voxel shares a marching-cubes cell (2 x 2 x 2 voxels) with the voxels</span>
+</span><span id="godct.gpu.labels--source--__span-0-99"><a id="godct.gpu.labels--source--__codelineno-0-99" name="godct.gpu.labels--source--__codelineno-0-99"></a><span class="sd">    of its 3 x 3 x 3 neighbourhood. Voxels on the border of the grid see</span>
+</span><span id="godct.gpu.labels--source--__span-0-100"><a id="godct.gpu.labels--source--__codelineno-0-100" name="godct.gpu.labels--source--__codelineno-0-100"></a><span class="sd">    only the neighbours inside it, so decode a margin of one voxel around a</span>
+</span><span id="godct.gpu.labels--source--__span-0-101"><a id="godct.gpu.labels--source--__codelineno-0-101" name="godct.gpu.labels--source--__codelineno-0-101"></a><span class="sd">    region to label all of it as the whole map would.</span>
+</span><span id="godct.gpu.labels--source--__span-0-102"><a id="godct.gpu.labels--source--__codelineno-0-102" name="godct.gpu.labels--source--__codelineno-0-102"></a>
+</span><span id="godct.gpu.labels--source--__span-0-103"><a id="godct.gpu.labels--source--__codelineno-0-103" name="godct.gpu.labels--source--__codelineno-0-103"></a><span class="sd">    Args:</span>
+</span><span id="godct.gpu.labels--source--__span-0-104"><a id="godct.gpu.labels--source--__codelineno-0-104" name="godct.gpu.labels--source--__codelineno-0-104"></a><span class="sd">        values: decoded values, NaN in blocks that are not stored, as</span>
+</span><span id="godct.gpu.labels--source--__span-0-105"><a id="godct.gpu.labels--source--__codelineno-0-105" name="godct.gpu.labels--source--__codelineno-0-105"></a><span class="sd">            [dense_tile][godct.gpu.dense_tile] gives them.</span>
+</span><span id="godct.gpu.labels--source--__span-0-106"><a id="godct.gpu.labels--source--__codelineno-0-106" name="godct.gpu.labels--source--__codelineno-0-106"></a><span class="sd">        layer: the block layer of the same region, one cell per 8 x 8 x 8</span>
+</span><span id="godct.gpu.labels--source--__span-0-107"><a id="godct.gpu.labels--source--__codelineno-0-107" name="godct.gpu.labels--source--__codelineno-0-107"></a><span class="sd">            voxels of `values`.</span>
+</span><span id="godct.gpu.labels--source--__span-0-108"><a id="godct.gpu.labels--source--__codelineno-0-108" name="godct.gpu.labels--source--__codelineno-0-108"></a><span class="sd">    """</span>
+</span><span id="godct.gpu.labels--source--__span-0-109"><a id="godct.gpu.labels--source--__codelineno-0-109" name="godct.gpu.labels--source--__codelineno-0-109"></a>    <span class="k">if</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">tuple</span><span class="p">(</span><span class="mi">8</span> <span class="o">*</span> <span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">layer</span><span class="o">.</span><span class="n">shape</span><span class="p">):</span>
+</span><span id="godct.gpu.labels--source--__span-0-110"><a id="godct.gpu.labels--source--__codelineno-0-110" name="godct.gpu.labels--source--__codelineno-0-110"></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span id="godct.gpu.labels--source--__span-0-111"><a id="godct.gpu.labels--source--__codelineno-0-111" name="godct.gpu.labels--source--__codelineno-0-111"></a>            <span class="sa">f</span><span class="s2">"values of shape </span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2"> for a layer of shape "</span>
+</span><span id="godct.gpu.labels--source--__span-0-112"><a id="godct.gpu.labels--source--__codelineno-0-112" name="godct.gpu.labels--source--__codelineno-0-112"></a>            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">tuple</span><span class="p">(</span><span class="n">layer</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="godct.gpu.labels--source--__span-0-113"><a id="godct.gpu.labels--source--__codelineno-0-113" name="godct.gpu.labels--source--__codelineno-0-113"></a>    <span class="n">positive</span> <span class="o">=</span> <span class="n">values</span> <span class="o">&gt;</span> <span class="mi">0</span>
+</span><span id="godct.gpu.labels--source--__span-0-114"><a id="godct.gpu.labels--source--__codelineno-0-114" name="godct.gpu.labels--source--__codelineno-0-114"></a>    <span class="n">near</span> <span class="o">=</span> <span class="n">max_pool3d</span><span class="p">(</span>
+</span><span id="godct.gpu.labels--source--__span-0-115"><a id="godct.gpu.labels--source--__codelineno-0-115" name="godct.gpu.labels--source--__codelineno-0-115"></a>        <span class="n">positive</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">float</span><span class="p">(),</span> <span class="mi">3</span><span class="p">,</span> <span class="n">stride</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+</span><span id="godct.gpu.labels--source--__span-0-116"><a id="godct.gpu.labels--source--__codelineno-0-116" name="godct.gpu.labels--source--__codelineno-0-116"></a>    <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+</span><span id="godct.gpu.labels--source--__span-0-117"><a id="godct.gpu.labels--source--__codelineno-0-117" name="godct.gpu.labels--source--__codelineno-0-117"></a>        <span class="n">positive</span><span class="p">,</span> <span class="n">Label</span><span class="o">.</span><span class="n">EMPTY</span><span class="p">,</span>
+</span><span id="godct.gpu.labels--source--__span-0-118"><a id="godct.gpu.labels--source--__codelineno-0-118" name="godct.gpu.labels--source--__codelineno-0-118"></a>        <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">near</span><span class="p">,</span> <span class="n">Label</span><span class="o">.</span><span class="n">SURFACE</span><span class="p">,</span> <span class="n">Label</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">))</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>
+</span><span id="godct.gpu.labels--source--__span-0-119"><a id="godct.gpu.labels--source--__codelineno-0-119" name="godct.gpu.labels--source--__codelineno-0-119"></a>    <span class="n">cells</span> <span class="o">=</span> <span class="n">layer</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">device</span><span class="p">)</span>
+</span><span id="godct.gpu.labels--source--__span-0-120"><a id="godct.gpu.labels--source--__codelineno-0-120" name="godct.gpu.labels--source--__codelineno-0-120"></a>    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+</span><span id="godct.gpu.labels--source--__span-0-121"><a id="godct.gpu.labels--source--__codelineno-0-121" name="godct.gpu.labels--source--__codelineno-0-121"></a>        <span class="n">cells</span> <span class="o">=</span> <span class="n">cells</span><span class="o">.</span><span class="n">repeat_interleave</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="n">axis</span><span class="p">)</span>
+</span><span id="godct.gpu.labels--source--__span-0-122"><a id="godct.gpu.labels--source--__codelineno-0-122" name="godct.gpu.labels--source--__codelineno-0-122"></a>    <span class="n">unstored</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+</span><span id="godct.gpu.labels--source--__span-0-123"><a id="godct.gpu.labels--source--__codelineno-0-123" name="godct.gpu.labels--source--__codelineno-0-123"></a>        <span class="n">cells</span> <span class="o">==</span> <span class="n">UNOCCUPIED</span><span class="p">,</span> <span class="n">Label</span><span class="o">.</span><span class="n">EMPTY</span><span class="p">,</span> <span class="n">Label</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">int8</span><span class="p">)</span>
+</span><span id="godct.gpu.labels--source--__span-0-124"><a id="godct.gpu.labels--source--__codelineno-0-124" name="godct.gpu.labels--source--__codelineno-0-124"></a>    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="n">unstored</span><span class="p">,</span> <span class="n">out</span><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="godct.gpu.quantize" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-function"></code>            <span class="doc doc-object-name doc-function-name">godct.gpu.quantize</span>
+
+
+<a href="#godct.gpu.quantize" class="headerlink" title="Permanent link">&para;</a></h2>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">quantize</span><span class="p">(</span><span class="n">coefs</span><span class="p">:</span> <span class="n"><span title="jaxtyping.Float">Float</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s1">'n k'</span><span class="p">],</span> <span class="n">step</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#float">float</a></span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="jaxtyping.Int16">Int16</span></span><span class="p">[</span><span class="n"><span title="torch.Tensor">Tensor</span></span><span class="p">,</span> <span class="s1">'n k'</span><span class="p">]</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Round to multiples of <code>step</code>, half to even, clamped to +-32767.</p>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>python/godct/gpu.py</code></summary>
+              <div class="language-python highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#godct.gpu.quantize--source--__codelineno-0-167">167</a></span>
+<span class="normal"><a href="#godct.gpu.quantize--source--__codelineno-0-168">168</a></span>
+<span class="normal"><a href="#godct.gpu.quantize--source--__codelineno-0-169">169</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="godct.gpu.quantize--source--__span-0-167"><a id="godct.gpu.quantize--source--__codelineno-0-167" name="godct.gpu.quantize--source--__codelineno-0-167"></a><span class="k">def</span><span class="w"> </span><span class="nf">quantize</span><span class="p">(</span><span class="n">coefs</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">],</span> <span class="n">step</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Int16</span><span class="p">[</span><span class="n">Tensor</span><span class="p">,</span> <span class="s2">"n k"</span><span class="p">]:</span>
+</span><span id="godct.gpu.quantize--source--__span-0-168"><a id="godct.gpu.quantize--source--__codelineno-0-168" name="godct.gpu.quantize--source--__codelineno-0-168"></a><span class="w">    </span><span class="sd">"""Round to multiples of `step`, half to even, clamped to +-32767."""</span>
+</span><span id="godct.gpu.quantize--source--__span-0-169"><a id="godct.gpu.quantize--source--__codelineno-0-169" name="godct.gpu.quantize--source--__codelineno-0-169"></a>    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">coefs</span> <span class="o">/</span> <span class="n">step</span><span class="p">)</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="o">-</span><span class="mi">32767</span><span class="p">,</span> <span class="mi">32767</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">int16</span><span class="p">)</span>
+</span></code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.instant","navigation.expand"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>

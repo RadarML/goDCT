@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url>
+        <loc>https://radarml.github.io/go-dct/</loc>
+      </url>
+      <url>
+        <loc>https://radarml.github.io/go-dct/api/godct/</loc>
+      </url>
+      <url>
+        <loc>https://radarml.github.io/go-dct/api/gpu/</loc>
+      </url>
+      <url>
+        <loc>https://radarml.github.io/go-dct/api/mesh/</loc>
+      </url>
+      <url>
+        <loc>https://radarml.github.io/go-dct/develop/</loc>
+      </url>
+      <url>
+        <loc>https://radarml.github.io/go-dct/spec/</loc>
+      </url>
+</urlset>

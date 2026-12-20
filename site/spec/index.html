@@ -1,0 +1,1841 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A sparse signed distance field codec">
+      
+      
+      
+        <link rel="canonical" href="https://radarml.github.io/go-dct/spec/">
+      
+      
+      
+      
+        <link rel="prev" href="./..">
+      
+      
+        <link rel="next" href="../api/godct/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.1.7">
+    
+    
+      
+        <title>Format Specification - goDCT</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+  
+  
+  
+  
+  <style>:root{--md-annotation-icon:url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M22%2012a10%2010%200%200%201-10%2010A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010M6%2013h8l-3.5%203.5%201.42%201.42L17.84%2012l-5.92-5.92L10.5%207.5%2014%2011H6z%22/%3E%3C/svg%3E');}</style>
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7Cmonospace:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"monospace"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="goDCT" class="md-header__button md-logo" aria-label="goDCT" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            goDCT
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Format Specification
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="deep-purple"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="deep-purple"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/RadarML/go-dct" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    RadarML/go-dct
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="goDCT" class="md-nav__button md-logo" aria-label="goDCT" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18s-.41-.06-.57-.18l-7.9-4.44A.99.99 0 0 1 3 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18s.41.06.57.18l7.9 4.44c.32.17.53.5.53.88zM12 4.15 6.04 7.5 12 10.85l5.96-3.35zM5 15.91l6 3.38v-6.71L5 9.21zm14 0v-6.7l-6 3.37v6.71z"/></svg>
+
+    </a>
+    goDCT
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/RadarML/go-dct" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    RadarML/go-dct
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Format Specification
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Format Specification
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-scope-and-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Scope and notation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Terms
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Data model
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Data model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-grid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 Grid
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-block-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Block layer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.3 Values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-missing-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.4 Missing data
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-stream-parameters-metayaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Stream parameters: <code>meta.yaml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-files-and-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Files and index
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Files and index">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-metanpz" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.1 <code>meta.npz</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-finding-the-field-for-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.2 Finding the field for a time
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-entropy-coding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Entropy coding
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Entropy coding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.1 Models
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.2 Tables
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-stream-decoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.3 Stream decoding
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-signed-integers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.4 Signed integers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-block-layer-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Block-layer stream
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Block-layer stream">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7.1 Order
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7.2 Context
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7.3 Blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-coefficient-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Coefficient stream
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Coefficient stream">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-zigzag-order-and-shells" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8.1 Zigzag order and shells
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8.2 Syntax
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-reconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9. Reconstruction
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Reconstruction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-dequantization" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9.1 Dequantization
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-inverse-transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9.2 Inverse transform
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-conformance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9.3 Conformance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-meaning-of-the-decoded-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        10. Meaning of the decoded field
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annex-a-informative-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annex A (informative): Encoding
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Annex A (informative): Encoding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a1-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.1 Field
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a2-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.2 Coefficients
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a3-tables-and-rans-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.3 Tables and rANS encoding
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a4-measured-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.4 Measured sizes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annex-b-informative-reading-coarser-resolutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annex B (informative): Reading coarser resolutions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annex-c-informative-open-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annex C (informative): Open items
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  API Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  API Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/godct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  godct
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/gpu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  godct.gpu
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/mesh/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  godct.mesh
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../develop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-scope-and-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Scope and notation
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Terms
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-data-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Data model
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Data model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-grid" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.1 Grid
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-block-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.2 Block layer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.3 Values
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-missing-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3.4 Missing data
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-stream-parameters-metayaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Stream parameters: <code>meta.yaml</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-files-and-index" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Files and index
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. Files and index">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-metanpz" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.1 <code>meta.npz</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-finding-the-field-for-a-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5.2 Finding the field for a time
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-entropy-coding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Entropy coding
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Entropy coding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.1 Models
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-tables" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.2 Tables
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-stream-decoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.3 Stream decoding
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-signed-integers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6.4 Signed integers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-block-layer-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7. Block-layer stream
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Block-layer stream">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7.1 Order
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-context" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7.2 Context
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        7.3 Blocks
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-coefficient-stream" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8. Coefficient stream
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8. Coefficient stream">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81-zigzag-order-and-shells" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8.1 Zigzag order and shells
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82-syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        8.2 Syntax
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-reconstruction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9. Reconstruction
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="9. Reconstruction">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91-dequantization" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9.1 Dequantization
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92-inverse-transform" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9.2 Inverse transform
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93-conformance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        9.3 Conformance
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-meaning-of-the-decoded-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        10. Meaning of the decoded field
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annex-a-informative-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annex A (informative): Encoding
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Annex A (informative): Encoding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a1-field" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.1 Field
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a2-coefficients" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.2 Coefficients
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a3-tables-and-rans-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.3 Tables and rANS encoding
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a4-measured-sizes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A.4 Measured sizes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annex-b-informative-reading-coarser-resolutions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annex B (informative): Reading coarser resolutions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annex-c-informative-open-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annex C (informative): Open items
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="godct-static-sdf-format-version-1">goDCT static SDF format, version 1<a class="headerlink" href="#godct-static-sdf-format-version-1" title="Permanent link">&para;</a></h1>
+<h2 id="1-scope-and-notation">1. Scope and notation<a class="headerlink" href="#1-scope-and-notation" title="Permanent link">&para;</a></h2>
+<p>This document specifies the on-disk format of the static signed distance field (SDF) of a trace, and how to decode it. The field is stored as DCT-coded blocks of 8 x 8 x 8 voxels along the static surfaces, plus a block layer that labels every block occupied, unoccupied or unknown. Encoding is informative (Annex A).</p>
+<p>In scope: the files of one trace, the index, the entropy coder, the two bitstreams, reconstruction of SDF values, and what the decoded values and labels mean.</p>
+<p>Out of scope: how the field is produced (lidar processing, surface reconstruction), poses and calibration, and how a dataloader chooses what to read.</p>
+<p>Notation:</p>
+<ul>
+<li>"Shall" marks a requirement and "should" a recommendation. Annexes are informative.</li>
+<li>Triples are (x, y, z). Integer division <code>a div b</code> and <code>a mod b</code> are floor division and its non-negative remainder.</li>
+<li>Multi-byte fields in bitstreams are little-endian.</li>
+<li>Values written with real arithmetic (the inverse DCT, dequantization) are computed in floating point, within the tolerance of Section 9.</li>
+</ul>
+<h2 id="2-terms">2. Terms<a class="headerlink" href="#2-terms" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Map:</strong> the static SDF of one trace. A map is many submaps.</li>
+<li><strong>Submap:</strong> one reconstruction chunk: the field built from one interval of the trace's lidar scans (its <em>core</em>, plus margins on either side). A submap is many tiles.</li>
+<li><strong>Tile:</strong> a cube of a submap's field on the trace's world grid, coded independently of every other tile.</li>
+<li><strong>Voxel, block, cell:</strong> a voxel is one grid sample. A block is 8 x 8 x 8 voxels, the unit of the DCT. A cell of the block layer is the same cube as a block.</li>
+</ul>
+<h2 id="3-data-model">3. Data model<a class="headerlink" href="#3-data-model" title="Permanent link">&para;</a></h2>
+<h3 id="31-grid">3.1 Grid<a class="headerlink" href="#31-grid" title="Permanent link">&para;</a></h3>
+<p>The world frame is the trace's SLAM frame. The grid's axes are that frame's axes and its origin is that frame's origin.</p>
+<ul>
+<li>Voxel p in Z^3 is the cube [p v, (p + 1) v) of edge v metres (Section 4), with centre (p + 1/2) v.</li>
+<li>Block b in Z^3 holds the voxels p = 8b + l with local offset l in {0, ..., 7}^3. Its local voxel index is i = 64 l_x + 8 l_y + l_z: x slowest and z fastest, the same order as cells in a tile and tiles in a submap.</li>
+<li>Tile t in Z^3 holds the blocks b = T t + m with local block offset m in {0, ..., T - 1}^3, where T is the tile edge in blocks (Section 4).</li>
+</ul>
+<p>The tile edge E = 8 T v shall be a whole multiple of 0.32 m, so that every block, and every coarser voxel averaged from a block's voxels, lies in exactly one tile.</p>
+<h3 id="32-block-layer">3.2 Block layer<a class="headerlink" href="#32-block-layer" title="Permanent link">&para;</a></h3>
+<p>Each cell of a tile holds one state:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UNOCCUPIED</td>
+<td>-1</td>
+<td>The block is not stored, and the lidar saw it empty.</td>
+</tr>
+<tr>
+<td>UNKNOWN</td>
+<td>0</td>
+<td>The block is not stored, and the lidar did not see it empty.</td>
+</tr>
+<tr>
+<td>OCCUPIED</td>
+<td>1</td>
+<td>The block holds static surface and is stored: its coefficients are in the tile's coefficient stream. Its voxels' own labels come from the sign of their values (Section 10).</td>
+</tr>
+</tbody>
+</table>
+<p>The values follow the occupancy-grid convention (-1 / 0 / 1 for free, unknown, occupied), and a zero-filled array reads as unknown. In memory, states are int8.</p>
+<h3 id="33-values">3.3 Values<a class="headerlink" href="#33-values" title="Permanent link">&para;</a></h3>
+<p>A stored block's field gives each of its 512 voxels a value: the signed distance to the static surface in metres, divided by the normalization mu. The codec works on these normalized values r = d / mu; they are not clamped.</p>
+<h3 id="34-missing-data">3.4 Missing data<a class="headerlink" href="#34-missing-data" title="Permanent link">&para;</a></h3>
+<p>A region that no tile of a map covers has no data. A tile whose cells are all UNOCCUPIED is still stored, so that its cells read as unoccupied rather than as missing.</p>
+<h2 id="4-stream-parameters-metayaml">4. Stream parameters: <code>meta.yaml</code><a class="headerlink" href="#4-stream-parameters-metayaml" title="Permanent link">&para;</a></h2>
+<p>These parameters are fixed for a map. The block size is fixed at 8.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Symbol</th>
+<th>Type</th>
+<th>Constraint</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version</code></td>
+<td></td>
+<td>integer</td>
+<td>1</td>
+<td>Format version</td>
+</tr>
+<tr>
+<td><code>voxel</code></td>
+<td>v</td>
+<td>float</td>
+<td>&gt; 0</td>
+<td>Voxel edge in metres</td>
+</tr>
+<tr>
+<td><code>tile_blocks</code></td>
+<td>T</td>
+<td>integer</td>
+<td>1 to 4096; 8 T v a whole multiple of 0.32</td>
+<td>Tile edge in blocks</td>
+</tr>
+<tr>
+<td><code>mu</code></td>
+<td>mu</td>
+<td>float</td>
+<td>&gt; 0</td>
+<td>Normalization of values, in metres</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td>Delta</td>
+<td>float</td>
+<td>&gt; 0</td>
+<td>Quantizer step, in units of r</td>
+</tr>
+<tr>
+<td><code>K</code></td>
+<td>K</td>
+<td>integer</td>
+<td>1 to 512</td>
+<td>DCT coefficients kept per block</td>
+</tr>
+</tbody>
+</table>
+<p><code>meta.yaml</code> may hold further keys that record how the map was made (Annex A); a decoder ignores keys it does not know.</p>
+<h2 id="5-files-and-index">5. Files and index<a class="headerlink" href="#5-files-and-index" title="Permanent link">&para;</a></h2>
+<p>A map is one directory holding four files:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>meta.yaml</code></td>
+<td>Stream parameters (Section 4)</td>
+</tr>
+<tr>
+<td><code>meta.npz</code></td>
+<td>Index and entropy tables (Section 5.1)</td>
+</tr>
+<tr>
+<td><code>layer</code></td>
+<td>Each tile's block-layer stream, concatenated without padding (Section 7)</td>
+</tr>
+<tr>
+<td><code>coefficients</code></td>
+<td>Each tile's coefficient stream, concatenated without padding (Section 8)</td>
+</tr>
+</tbody>
+</table>
+<p>The coefficient stream of a tile cannot be decoded without its block layer, which gives the number and positions of its blocks. The block layer decodes on its own.</p>
+<h3 id="51-metanpz">5.1 <code>meta.npz</code><a class="headerlink" href="#51-metanpz" title="Permanent link">&para;</a></h3>
+<p><code>meta.npz</code> is a NumPy archive, written compressed, with S submaps and N tiles:</p>
+<table>
+<thead>
+<tr>
+<th>Array</th>
+<th>Type and shape</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t_start</code>, <code>t_stop</code></td>
+<td>float64 [S]</td>
+<td>Each submap's core interval, Unix epoch seconds</td>
+</tr>
+<tr>
+<td><code>tile_offsets</code></td>
+<td>uint32 [S + 1]</td>
+<td>Submap s holds tiles <code>tile_offsets[s]</code> to <code>tile_offsets[s + 1] - 1</code></td>
+</tr>
+<tr>
+<td><code>tables</code>, <code>table_offsets</code></td>
+<td>uint8 [bytes], uint64 [S + 1]</td>
+<td>Submap s's entropy tables are <code>tables[table_offsets[s]:table_offsets[s + 1]]</code> (Section 6.2)</td>
+</tr>
+<tr>
+<td><code>xyz</code></td>
+<td>int16 [N, 3]</td>
+<td>Each tile's index t (Section 3.1)</td>
+</tr>
+<tr>
+<td><code>n_blocks</code></td>
+<td>uint32 [N]</td>
+<td>Each tile's number of OCCUPIED cells</td>
+</tr>
+<tr>
+<td><code>layer_offsets</code></td>
+<td>uint64 [N + 1]</td>
+<td>Tile n's block-layer stream is bytes <code>layer_offsets[n]</code> to <code>layer_offsets[n + 1] - 1</code> of <code>layer</code></td>
+</tr>
+<tr>
+<td><code>coef_offsets</code></td>
+<td>uint64 [N + 1]</td>
+<td>Tile n's coefficient stream is bytes <code>coef_offsets[n]</code> to <code>coef_offsets[n + 1] - 1</code> of <code>coefficients</code></td>
+</tr>
+</tbody>
+</table>
+<p>Constraints:</p>
+<ul>
+<li>Submaps are in time order and their cores do not overlap: <code>t_start[s] &lt; t_stop[s] &lt;= t_start[s + 1]</code>.</li>
+<li><code>tile_offsets[0] = 0</code> and <code>tile_offsets[S] = N</code>; it is non-decreasing. The same holds for <code>table_offsets</code> (ending at the length of <code>tables</code>), <code>layer_offsets</code> and <code>coef_offsets</code> (ending at the length of their files).</li>
+<li>Within a submap, tiles are sorted by index (x, y, z) ascending with z fastest, so each vertical stack of tiles is contiguous in both files, and a tile index appears at most once. Tiles of different submaps may share an index.</li>
+<li><code>coef_offsets[n + 1] = coef_offsets[n]</code> exactly when <code>n_blocks[n] = 0</code>.</li>
+</ul>
+<h3 id="52-finding-the-field-for-a-time">5.2 Finding the field for a time<a class="headerlink" href="#52-finding-the-field-for-a-time" title="Permanent link">&para;</a></h3>
+<p>The field at time tau comes from the submap s whose core contains it, <code>t_start[s] &lt;= tau &lt; t_stop[s]</code>, and from the submaps s - 1 and s + 1 next to it in time. Each tile is taken whole from one of these submaps; data of different submaps is never combined within a tile. A tile index that submap s holds comes from s. One that s does not hold comes from whichever of s - 1 and s + 1 holds it, and from the one whose core is nearer tau if both do: s - 1 when <code>tau - t_stop[s - 1] &lt;= t_start[s + 1] - tau</code>, else s + 1. A region that none of the three submaps covers has no data (Section 3.4).</p>
+<h2 id="6-entropy-coding">6. Entropy coding<a class="headerlink" href="#6-entropy-coding" title="Permanent link">&para;</a></h2>
+<p>Every stream is one rANS stream with a 32-bit state, 16-bit words and 12-bit probabilities, decoded against its submap's static tables.</p>
+<h3 id="61-models">6.1 Models<a class="headerlink" href="#61-models" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Index</th>
+<th>Model</th>
+<th>Alphabet</th>
+<th>Codes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c, for c &lt; 729</td>
+<td>LAYER[c]</td>
+<td>3</td>
+<td>Cell state + 1 in layer context c (Section 7.2)</td>
+</tr>
+<tr>
+<td>729 + 8j + g, for j &lt; K, g &lt; 8</td>
+<td>COEF[j, g]</td>
+<td>16</td>
+<td>Class of coefficient j in coefficient context g (Section 8.2)</td>
+</tr>
+</tbody>
+</table>
+<p>A submap's table set has 729 + 8K models.</p>
+<h3 id="62-tables">6.2 Tables<a class="headerlink" href="#62-tables" title="Permanent link">&para;</a></h3>
+<p>Each model has a table of frequencies f[s], one per symbol of its alphabet. The frequencies are either all 0, for a model the submap does not use, or sum to exactly 4096. The cumulative frequency is c[s] = f[0] + ... + f[s - 1].</p>
+<p>A submap's tables are stored in model order. Each table is:</p>
+<ul>
+<li>varint u: the number of symbols with nonzero frequency (0 for an unused model);</li>
+<li>for each such symbol, in increasing order: varint gap, then varint frequency. The symbol is s = next + gap, where next starts at 0 and becomes s + 1 after each symbol.</li>
+</ul>
+<p>varint is unsigned LEB128 of a value below 2^32. The table bytes of a submap shall be exactly its 729 + 8K tables. A stream shall not decode a symbol with an unused model.</p>
+<h3 id="63-stream-decoding">6.3 Stream decoding<a class="headerlink" href="#63-stream-decoding" title="Permanent link">&para;</a></h3>
+<p>A stream is a sequence of 16-bit little-endian words, so its byte length is even. A stream that codes at least one symbol is at least 4 bytes; one that codes none (a coefficient stream with <code>n_blocks</code> = 0) is empty and is not decoded. L = 2^16, and all arithmetic fits in u32.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>init:            x = (w[0] &lt;&lt; 16) | w[1];  pos = 2
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>renormalize():   while x &lt; L:  x = (x &lt;&lt; 16) | w[pos];  pos = pos + 1
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>decode_symbol(model with tables f, c):
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                 slot = x mod 4096
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>                 s    = the symbol with c[s] &lt;= slot &lt; c[s] + f[s]
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>                 x    = f[s] * (x div 4096) + slot - c[s]
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>                 renormalize()
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>                 return s
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>decode_bits(n):  value = 0;  shift = 0                # n raw bits, low chunk first
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>                 while n &gt; 0:
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>                     m     = min(n, 12);  h = 12 - m
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>                     slot  = x mod 4096
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>                     chunk = slot div 2^h
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>                     x     = 2^h * (x div 4096) + slot - chunk * 2^h
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>                     renormalize()
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>                     value = value | (chunk &lt;&lt; shift)
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>                     shift = shift + m;  n = n - m
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>                 return value
+</span></code></pre></div>
+<p>After a stream's last symbol, a conforming stream has x = L and pos equal to its number of words.</p>
+<h3 id="64-signed-integers">6.4 Signed integers<a class="headerlink" href="#64-signed-integers" title="Permanent link">&para;</a></h3>
+<p>A signed value with model m: read c = decode_symbol(m). If c = 0 the value is 0. Otherwise read F = decode_bits(c); the magnitude is 2^(c - 1) + (F div 2), and the value is negative when F is odd. c is at most 15.</p>
+<h2 id="7-block-layer-stream">7. Block-layer stream<a class="headerlink" href="#7-block-layer-stream" title="Permanent link">&para;</a></h2>
+<h3 id="71-order">7.1 Order<a class="headerlink" href="#71-order" title="Permanent link">&para;</a></h3>
+<p>The T^3 cells of a tile are coded with x slowest and z fastest, the same order as tiles within a submap: cell m = (m_x, m_y, m_z) is the n-th symbol, n = T^2 m_x + T m_y + m_z. A tile's states are thus a C-order array indexed [x, y, z].</p>
+<h3 id="72-context">7.2 Context<a class="headerlink" href="#72-context" title="Permanent link">&para;</a></h3>
+<p>The context of cell m is</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>c = ((((s(m - (1,0,0)) * 3 + s(m - (0,1,0))) * 3 + s(m - (0,0,1))) * 3
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>       + s(m - (1,1,0))) * 3 + s(m - (1,0,1))) * 3 + s(m - (0,1,1))
+</span></code></pre></div>
+<p>where s(q) is the decoded state of cell q plus 1 (0 UNOCCUPIED, 1 UNKNOWN, 2 OCCUPIED), and 1 (UNKNOWN) when q lies outside the tile. Each cell's state is decode_symbol(LAYER[c]) - 1.</p>
+<h3 id="73-blocks">7.3 Blocks<a class="headerlink" href="#73-blocks" title="Permanent link">&para;</a></h3>
+<p>The OCCUPIED cells, in the order of Section 7.1, are the tile's stored blocks k = 0, ..., n_blocks - 1. Their count shall equal the tile's <code>n_blocks</code>.</p>
+<h2 id="8-coefficient-stream">8. Coefficient stream<a class="headerlink" href="#8-coefficient-stream" title="Permanent link">&para;</a></h2>
+<h3 id="81-zigzag-order-and-shells">8.1 Zigzag order and shells<a class="headerlink" href="#81-zigzag-order-and-shells" title="Permanent link">&para;</a></h3>
+<p>Kept coefficient j is the j-th of the 512 triples (u, v, w) in {0, ..., 7}^3 sorted ascending by the key (u + v + w, u, v, w). Its shell is sigma(j) = u + v + w.</p>
+<h3 id="82-syntax">8.2 Syntax<a class="headerlink" href="#82-syntax" title="Permanent link">&para;</a></h3>
+<p>The stream holds the stored blocks in order k = 0, ..., n_blocks - 1, and each block's K coefficients in zigzag order. For each block:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>M[sigma] = 0 for every shell sigma
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>for j = 0 .. K - 1:
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    g     = 0 if sigma(j) = 0, else min(7, M[sigma(j) - 1])
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    a[j]  = signed value with model COEF[j, g]         (Section 6.4)
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    M[sigma(j)] = max(M[sigma(j)], class c read for a[j])
+</span></code></pre></div>
+<p>The context g is the largest class among the block's coefficients in the previous shell, capped at 7. It depends on no other block, so each block's coefficients decode without its position, and the whole stream decodes in parallel with the tile's block layer once <code>n_blocks</code> is known.</p>
+<h2 id="9-reconstruction">9. Reconstruction<a class="headerlink" href="#9-reconstruction" title="Permanent link">&para;</a></h2>
+<h3 id="91-dequantization">9.1 Dequantization<a class="headerlink" href="#91-dequantization" title="Permanent link">&para;</a></h3>
+<p>Coefficient j of a block is X_j = a_j Delta, for j &lt; K. Coefficients beyond the first K in zigzag order are 0.</p>
+<h3 id="92-inverse-transform">9.2 Inverse transform<a class="headerlink" href="#92-inverse-transform" title="Permanent link">&para;</a></h3>
+<p>The 1D basis is the orthonormal 8-point DCT-II:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>D[k][n] = alpha_k * cos(pi * (2n + 1) * k / 16),   alpha_0 = sqrt(1/8),  alpha_k = sqrt(2/8) for k &gt; 0
+</span></code></pre></div>
+<p>The normalized value of local voxel l = (x, y, z) of a block is</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>r(l) = sum over kept j with triple (u, v, w) of  X_j * D[u][x] * D[v][y] * D[w][z]
+</span></code></pre></div>
+<p>and its signed distance is d = mu r(l) metres. Values are not clamped.</p>
+<h3 id="93-conformance">9.3 Conformance<a class="headerlink" href="#93-conformance" title="Permanent link">&para;</a></h3>
+<p>On the conformance streams, a conforming decoder shall produce the same block layer as the reference decoder, and values within epsilon = 2^-10 mu of the reference decoder's. The reference decoder implements this specification on the CPU in float64. epsilon and the conformance streams are provisional.</p>
+<h2 id="10-meaning-of-the-decoded-field">10. Meaning of the decoded field<a class="headerlink" href="#10-meaning-of-the-decoded-field" title="Permanent link">&para;</a></h2>
+<p>The sign of a stored voxel's value carries a label:</p>
+<ul>
+<li><strong>Positive:</strong> empty.</li>
+<li><strong>Negative, sharing a marching-cubes cell (a 2 x 2 x 2 group of voxels) with a positive voxel:</strong> the one-voxel layer behind the surface. It places the surface; it is not an occupancy label.</li>
+<li><strong>Any other negative voxel:</strong> unknown. Its value keeps the field smooth for compression and carries no distance.</li>
+</ul>
+<p>The surface is the zero level set of the field. A sign change between two neighbouring voxels whose values differ by more than 1.5 v is not a surface: a true distance field never changes by more than the voxel spacing between neighbours. Decoders and meshers shall ignore such sign changes.</p>
+<p>A voxel of a block that is not stored takes its block's state: UNOCCUPIED (empty) or UNKNOWN. A voxel outside every tile has no data.</p>
+<h2 id="annex-a-informative-encoding">Annex A (informative): Encoding<a class="headerlink" href="#annex-a-informative-encoding" title="Permanent link">&para;</a></h2>
+<h3 id="a1-field">A.1 Field<a class="headerlink" href="#a1-field" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Fuse the submap's static lidar returns and reconstruct its static surface (in the pipeline, a TSDF followed by NKSR).</li>
+<li>Store every block that holds a voxel within one voxel of a voxel the surface passes through.</li>
+<li>Give each voxel of those blocks its exact distance to the surface. Give it a sign by the sign rule: within 12 cm of the surface, the sign of the reconstruction's own field; beyond, positive if at least 2 scans saw the voxel empty, or if the reconstruction puts it in front of the surface and at least 2 scans saw its block empty; otherwise negative.</li>
+<li>Give each stored block the state OCCUPIED, and each block that is not stored the state UNOCCUPIED if at least 2 scans saw it empty, else UNKNOWN. A ray sees space empty from its origin to 4 cm before its return, sampled every 4 cm.</li>
+<li>Store every tile that holds an OCCUPIED or UNOCCUPIED cell. A tile whose cells are all UNKNOWN carries nothing beyond missing data and is not stored.</li>
+</ol>
+<h3 id="a2-coefficients">A.2 Coefficients<a class="headerlink" href="#a2-coefficients" title="Permanent link">&para;</a></h3>
+<p>Normalize r = d / mu. For each stored block, fit its K coefficients by weighted least squares: weight 1 + 64 (1 - |r|)^4 for voxels with |r| &lt;= 1 and 0.1 beyond, a ridge of 0.1 toward the block's plain DCT coefficients, 40 conjugate-gradient iterations. Quantize a_j = round(X_j / Delta), half to even, clamped to +-32767. Values are never clamped: clamping puts bends in the field that K coefficients cannot hold.</p>
+<p>The test submap used mu = 0.08, Delta = 0.08 and K = 56 at v = 0.02.</p>
+<h3 id="a3-tables-and-rans-encoding">A.3 Tables and rANS encoding<a class="headerlink" href="#a3-tables-and-rans-encoding" title="Permanent link">&para;</a></h3>
+<p>Count each model's symbols over the whole submap. Normalize: give each counted symbol max(1, floor(count * 4096 / total)); add any shortfall to the most frequent symbol, and take any excess one unit at a time from the symbol with the largest frequency. Unused models get an empty table.</p>
+<p>Encode each stream with the inverse of Section 6.3. A symbol is the step (c[s], f[s]), and an m-bit raw chunk k is (k 2^(12 - m), 2^(12 - m)), chunks low first:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>encode(steps):                      # steps in decoding order
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    x = L;  words = []
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    for (start, freq) in reversed(steps):
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>        while x &gt;= freq &lt;&lt; 20:
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>            words.append(x mod 2^16);  x = x div 2^16
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>        x = (x div freq) * 4096 + (x mod freq) + start
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    return [x div 2^16, x mod 2^16] + reversed(words)
+</span></code></pre></div>
+<p>A tile with no stored blocks writes an empty coefficient stream.</p>
+<h3 id="a4-measured-sizes">A.4 Measured sizes<a class="headerlink" href="#a4-measured-sizes" title="Permanent link">&para;</a></h3>
+<p>On the test submap (a 47 m core of a walked downtown sidewalk, v = 0.02, K = 56), as ideal code lengths: coefficients 23.1 MB for 692 k blocks, block layer 371 KB, tables a few KB.</p>
+<h2 id="annex-b-informative-reading-coarser-resolutions">Annex B (informative): Reading coarser resolutions<a class="headerlink" href="#annex-b-informative-reading-coarser-resolutions" title="Permanent link">&para;</a></h2>
+<p>A 4 cm or 8 cm field is the average of 2^3 or 4^3 voxels of the 2 cm field, at load time. A coarse voxel's centre is the centre of its children.</p>
+<h2 id="annex-c-informative-open-items">Annex C (informative): Open items<a class="headerlink" href="#annex-c-informative-open-items" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The final tile edge, chosen after the export at T = 64 (10.24 m) by timing queries on a sample; maps are transcoded to it losslessly.</li>
+<li>How further coefficient tiers (other K, step or fit) sharing one <code>layer</code> file are named and indexed.</li>
+<li>epsilon and the conformance streams.</li>
+<li>The cell size of the sign rule's empty fallback (Annex A.1, step 3): the 8-voxel block or a 32 cm cell. It affects only the encoder.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.instant","navigation.expand"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
+      
+    
+  </body>
+</html>
