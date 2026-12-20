@@ -6,11 +6,12 @@ goDCT is a sparse signed distance field codec. `docs/spec.md` specifies the form
 
 - `src/`: the Rust crate (pyo3, built by maturin into the extension module `godct._native`). It holds the serial parts of the codec: rANS coding, entropy tables, and the block-layer and coefficient bitstreams.
 - `python/godct/`: the Python package. It holds the rest of the codec: the block DCT (`dct.py`), fitting and quantizing coefficients (`encode.py`), and reading and writing map directories (`map.py`). `_native.pyi` types the extension module; keep it in step with `src/`.
+- `python/godct/gpu.py`: the same fit and inverse DCT in torch, and decoding a tile into a dense grid. It needs the optional `torch` extra, so `godct/__init__.py` does not import it; the core package must not depend on torch.
 - `tests/`: pytest tests.
 
 ## Commands
 
-Run everything from the repository root, with `uv run`. `uv run` rebuilds the extension module when a Rust source changes.
+Run everything from the repository root, with `uv run`. `uv run` rebuilds the extension module when a Rust source changes. The `dev` extra includes torch (the CUDA 13 build); the tests run on the CPU, and also on the GPU when CUDA is available.
 
 - Tests: `uv run --extra dev pytest`
 - Lint: `uv run --extra dev ruff check .`

@@ -20,10 +20,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+torch = ["torch >= 2.4"]
 dev = [
     "pytest >= 8.0.0",
     "ruff >= 0.11.0",
     "ty",
+    "torch == 2.12.1",
 ]
 
 [tool.maturin]
@@ -38,6 +40,15 @@ cache-keys = [
     {file = "Cargo.toml"},
     {file = "src/**/*.rs"},
 ]
+
+[tool.uv.sources]
+# godct's own environment uses the CUDA 13 build; dependents choose their own.
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
