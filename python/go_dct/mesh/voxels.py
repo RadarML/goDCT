@@ -1,8 +1,9 @@
 """Voxel indices packed into sortable int64 keys.
 
-- A key holds a voxel index `(i, j, k)` in 21 bits per axis, as
-  `(i + OFFSET) << 42 | (j + OFFSET) << 21 | (k + OFFSET)`.
-- Indices from `-2^20` to `2^20 - 1` fit.
+- A key holds a voxel index `(i, j, k)` in `b` bits per axis, as
+  `(i + 2^(b-1)) << 2b | (j + 2^(b-1)) << b | (k + 2^(b-1))`.
+- `b` is 21, which fits indices from `-2^20` to `2^20 - 1`, unless
+  [pack][go_dct.mesh.pack] is given a `margin` of free high bits.
 - Keys sort as their indices do, in C order.
 - Sets of voxels are kept as sorted keys, and looked up by binary search.
 """
@@ -11,38 +12,57 @@ import torch
 from jaxtyping import Bool, Int64
 from torch import Tensor
 
-# Bits per axis. 21 is the most that fits three axes in an int64 below its
-# sign bit, so keys are non-negative and sort as their indices do.
-_BITS = 21
 
-#: Offset that makes indices non-negative before packing.
-OFFSET = 1 << (_BITS - 1)
+def _bits(margin: int) -> int:
+    """Bits per axis of keys with `margin` free high bits."""
+    if not 0 <= margin <= 60:
+        raise ValueError(f"margin must be from 0 to 60, not {margin}")
+    # Keys use bits 0 to 62 of an int64, below its sign bit, so they are
+    # non-negative and sort as their indices do.
+    return (63 - margin) // 3
 
-_MASK = (1 << _BITS) - 1
+
+#: Offset that makes indices non-negative before packing, with no margin.
+OFFSET = 1 << (_bits(0) - 1)
 
 
-def pack(ijk: Int64[Tensor, "*n 3"]) -> Int64[Tensor, "*n"]:
+def pack(
+    ijk: Int64[Tensor, "*n 3"], margin: int = 0,
+) -> Int64[Tensor, "*n"]:
     """Pack voxel indices into keys.
+
+    - Each axis gets `b = (63 - margin) // 3` bits, so keys are below
+      `2^(63 - margin)`.
+    - Indices from `-2^(b-1)` to `2^(b-1) - 1` fit, which is `[-2^20, 2^20)`
+      with no margin.
 
     !!! warning
 
-        `pack` does not check its indices. Indices outside `(-2^20, 2^20 - 1)`
-        will pack into the wrong key.
+        `pack` does not check its indices. Indices outside
+        `[-2^(b-1), 2^(b-1))` will pack into the wrong key.
+
+    Args:
+        ijk: voxel indices.
+        margin: high bits of each key left free, such as 2 to make room for
+            `4 * key + 3`.
     """
-    k = ijk + OFFSET
-    return (k[..., 0] << 2 * _BITS) | (k[..., 1] << _BITS) | k[..., 2]
+    b = _bits(margin)
+    k = ijk + (1 << (b - 1))
+    return (k[..., 0] << 2 * b) | (k[..., 1] << b) | k[..., 2]
 
 
-def unpack(key: Int64[Tensor, "*n"]) -> Int64[Tensor, "*n 3"]:
-    """Invert [pack][go_dct.mesh.pack]."""
+def unpack(key: Int64[Tensor, "*n"], margin: int = 0) -> Int64[Tensor, "*n 3"]:
+    """Invert [pack][go_dct.mesh.pack].
+
+    Args:
+        key: keys.
+        margin: the margin the keys were packed with.
+    """
+    b = _bits(margin)
+    mask = (1 << b) - 1
     return torch.stack(
-        [
-            (key >> 2 * _BITS) & _MASK,
-            (key >> _BITS) & _MASK,
-            key & _MASK,
-        ],
-        dim=-1,
-    ) - OFFSET
+        [(key >> 2 * b) & mask, (key >> b) & mask, key & mask], dim=-1,
+    ) - (1 << (b - 1))
 
 
 def find(
