@@ -1,3 +1,7 @@
+[build-system]
+requires = ["maturin >= 1.7, < 2"]
+build-backend = "maturin"
+
 [project]
 name = "go_dct"
 version = "0.1.0"
@@ -6,12 +10,78 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
-dependencies = []
+authors = [
+    {name = "Tianshu Huang", email = "tianshu2@andrew.cmu.edu"},
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "numpy >= 1.24.4",
+    "jaxtyping >= 0.2.0",
+    "torch >= 2.4",
+]
+
+[project.urls]
+Repository = "https://github.com/RadarML/go-dct"
+Documentation = "https://radarml.github.io/go-dct/"
 
 [project.optional-dependencies]
+dev = [
+    "pytest >= 8.0.0",
+    "ruff >= 0.11.0",
+    "ty",
+]
 docs = [
     "zensical >= 0.0.74",
     "mkdocstrings-python >= 2.0.10",
     "mkdocstrings-python-xref >= 2.1.1",
     "ruff >= 0.11.0",
 ]
+
+[tool.maturin]
+python-source = "python"
+module-name = "go_dct._native"
+features = ["pyo3/extension-module"]
+
+[tool.uv]
+# Rebuild the native module when the Rust sources change.
+cache-keys = [
+    {file = "pyproject.toml"},
+    {file = "Cargo.toml"},
+    {file = "src/**/*.rs"},
+]
+
+[tool.uv.sources]
+# go_dct's own environment uses the CUDA 13 build; dependents choose their own.
+torch = { index = "pytorch-cu130" }
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --import-mode=importlib"
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 80
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "D"]
+# `__init__` parameters are documented in the class docstring.
+ignore = ["F722", "F821", "N806", "N803", "D105", "D107"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["go_dct"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
