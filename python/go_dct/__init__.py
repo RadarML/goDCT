@@ -1,0 +1,21 @@
+"""goDCT: a codec for sparse signed distance fields.
+
+A field is coded in independent chunks, each a box of blocks of 8 x 8 x 8
+voxels. The codec has two halves:
+
+- [Transform][go_dct.Transform] (torch, any device): a chunk's values to
+  quantized DCT coefficients and back.
+- [Tables][go_dct.Tables] (CPU): quantized coefficients to entropy-coded
+  bytes and back.
+
+[types][go_dct.types] holds the data that they take and give.
+"""
+
+from . import types
+from ._native import __version__
+from .tables import Tables
+from .transform import Transform
+
+__all__ = [
+    "Tables", "Transform", "__version__", "types",
+]

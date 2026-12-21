@@ -13,10 +13,14 @@ extra_javascript = [
 nav = [
   { "Home" = "index.md" },
   { "Spec" = "spec.md" },
+  { "API Reference" = [
+    { "go_dct" = "api/go_dct.md" },
+    { "go_dct.types" = "api/types.md" },
+  ] },
 ]
 
 # mkdocstrings' sources are not watched by default.
-watch = ["docs"]
+watch = ["python/go_dct", "docs"]
 
 [project.theme]
 name = "material"
