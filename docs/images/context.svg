@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" width="560" height="340" font-family="sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#808080"/></marker></defs>
+<line x1="190.0" y1="230.0" x2="190.0" y2="80.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="190.0" y1="230.0" x2="127.0" y2="275.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="190.0" y1="230.0" x2="340.0" y2="230.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="190.0" y1="80.0" x2="127.0" y2="125.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="190.0" y1="80.0" x2="340.0" y2="80.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="127.0" y1="275.0" x2="127.0" y2="125.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="127.0" y1="275.0" x2="277.0" y2="275.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="127.0" y1="125.0" x2="277.0" y2="125.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="340.0" y1="230.0" x2="340.0" y2="80.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="340.0" y1="230.0" x2="277.0" y2="275.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="340.0" y1="80.0" x2="277.0" y2="125.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<line x1="277.0" y1="275.0" x2="277.0" y2="125.0" stroke="#808080" stroke-width="1" stroke-dasharray="3 4"/>
+<polygon points="218.4,244.0 201.6,256.0 201.6,216.0 218.4,204.0" fill="none" stroke="#808080" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polygon points="178.4,204.0 218.4,204.0 201.6,216.0 161.6,216.0" fill="none" stroke="#808080" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polygon points="161.6,256.0 201.6,256.0 201.6,216.0 161.6,216.0" fill="none" stroke="#808080" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<polygon points="368.4,244.0 351.6,256.0 351.6,216.0 368.4,204.0" fill="#3d6fb8" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="328.4,204.0 368.4,204.0 351.6,216.0 311.6,216.0" fill="#8db6ec" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="311.6,256.0 351.6,256.0 351.6,216.0 311.6,216.0" fill="#5b8fd6" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="376.0" y="227.0" fill="#808080" font-size="14" text-anchor="start">m − (0, 1, 1)</text>
+<text x="376.0" y="244.0" fill="#808080" font-size="14" text-anchor="start">× 1</text>
+<polygon points="218.4,94.0 201.6,106.0 201.6,66.0 218.4,54.0" fill="#3d6fb8" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="178.4,54.0 218.4,54.0 201.6,66.0 161.6,66.0" fill="#8db6ec" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="161.6,106.0 201.6,106.0 201.6,66.0 161.6,66.0" fill="#5b8fd6" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="154.0" y="77.0" fill="#808080" font-size="14" text-anchor="end">m − (1, 1, 0)</text>
+<text x="154.0" y="94.0" fill="#808080" font-size="14" text-anchor="end">× 9</text>
+<polygon points="368.4,94.0 351.6,106.0 351.6,66.0 368.4,54.0" fill="#3d6fb8" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="328.4,54.0 368.4,54.0 351.6,66.0 311.6,66.0" fill="#8db6ec" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="311.6,106.0 351.6,106.0 351.6,66.0 311.6,66.0" fill="#5b8fd6" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="376.0" y="77.0" fill="#808080" font-size="14" text-anchor="start">m − (0, 1, 0)</text>
+<text x="376.0" y="94.0" fill="#808080" font-size="14" text-anchor="start">× 81</text>
+<polygon points="155.4,289.0 138.6,301.0 138.6,261.0 155.4,249.0" fill="#3d6fb8" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="115.4,249.0 155.4,249.0 138.6,261.0 98.6,261.0" fill="#8db6ec" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="98.6,301.0 138.6,301.0 138.6,261.0 98.6,261.0" fill="#5b8fd6" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="91.0" y="272.0" fill="#808080" font-size="14" text-anchor="end">m − (1, 0, 1)</text>
+<text x="91.0" y="289.0" fill="#808080" font-size="14" text-anchor="end">× 3</text>
+<polygon points="305.4,289.0 288.6,301.0 288.6,261.0 305.4,249.0" fill="#3d6fb8" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="265.4,249.0 305.4,249.0 288.6,261.0 248.6,261.0" fill="#8db6ec" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="248.6,301.0 288.6,301.0 288.6,261.0 248.6,261.0" fill="#5b8fd6" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="313.0" y="272.0" fill="#808080" font-size="14" text-anchor="start">m − (0, 0, 1)</text>
+<text x="313.0" y="289.0" fill="#808080" font-size="14" text-anchor="start">× 27</text>
+<polygon points="155.4,139.0 138.6,151.0 138.6,111.0 155.4,99.0" fill="#3d6fb8" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="115.4,99.0 155.4,99.0 138.6,111.0 98.6,111.0" fill="#8db6ec" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="98.6,151.0 138.6,151.0 138.6,111.0 98.6,111.0" fill="#5b8fd6" stroke="#1f3d66" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="91.0" y="122.0" fill="#808080" font-size="14" text-anchor="end">m − (1, 0, 0)</text>
+<text x="91.0" y="139.0" fill="#808080" font-size="14" text-anchor="end">× 243</text>
+<polygon points="305.4,139.0 288.6,151.0 288.6,111.0 305.4,99.0" fill="#7a4cb8" stroke="#3a2560" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="265.4,99.0 305.4,99.0 288.6,111.0 248.6,111.0" fill="#c3a0ef" stroke="#3a2560" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="248.6,151.0 288.6,151.0 288.6,111.0 248.6,111.0" fill="#9a6ad6" stroke="#3a2560" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="311.0" y="155.0" fill="#9a6ad6" font-size="16" font-weight="bold" font-style="italic">m</text>
+<line x1="480" y1="300" x2="514.0" y2="300.0" stroke="#808080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="528.0" y="305.0" fill="#808080" font-size="14" font-style="italic" text-anchor="middle">x</text>
+<line x1="480" y1="300" x2="465.7" y2="310.2" stroke="#808080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="456.5" y="321.8" fill="#808080" font-size="14" font-style="italic" text-anchor="middle">y</text>
+<line x1="480" y1="300" x2="480.0" y2="266.0" stroke="#808080" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="480.0" y="257.0" fill="#808080" font-size="14" font-style="italic" text-anchor="middle">z</text>
+</svg>

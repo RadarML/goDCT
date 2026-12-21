@@ -5,8 +5,14 @@ site_url = "https://radarml.github.io/go-dct/"
 repo_url = "https://github.com/RadarML/go-dct"
 repo_name = "RadarML/go-dct"
 
+extra_javascript = [
+  "javascripts/mathjax.js",
+  "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+]
+
 nav = [
   { "Home" = "index.md" },
+  { "Spec" = "spec.md" },
 ]
 
 # mkdocstrings' sources are not watched by default.
@@ -16,6 +22,7 @@ watch = ["docs"]
 name = "material"
 variant = "classic"
 features = [
+  "content.code.annotate",
   "navigation.instant",
   "navigation.expand",
 ]
@@ -88,6 +95,7 @@ attr_list = {}
 md_in_html = {}
 "pymdownx.superfences" = {}
 admonition = {}
+"pymdownx.arithmatex" = { generic = true }
 "pymdownx.details" = {}
 footnotes = {}
 tables = {}
