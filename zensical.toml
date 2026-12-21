@@ -16,6 +16,7 @@ nav = [
   { "API Reference" = [
     { "go_dct" = "api/go_dct.md" },
     { "go_dct.types" = "api/types.md" },
+    { "go_dct.mesh" = "api/mesh.md" },
   ] },
 ]
 
