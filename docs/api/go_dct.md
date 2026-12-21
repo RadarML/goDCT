@@ -1,3 +1,3 @@
 ::: go_dct
     options:
-      members: ["Transform", "Tables"]
+      members: ["Transform", "Tables", "Codec"]
