@@ -34,6 +34,8 @@ dev = [
     "pytest >= 8.0.0",
     "ruff >= 0.11.0",
     "ty",
+    # Test `go_dct.mesh.marching` against a reference implementation in skimage
+    "scikit-image >= 0.26.0",
 ]
 docs = [
     "zensical >= 0.0.74",

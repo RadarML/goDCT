@@ -8,14 +8,16 @@ voxels. The codec has two halves:
 - [Tables][go_dct.Tables] (CPU): quantized coefficients to entropy-coded
   bytes and back.
 
-[types][go_dct.types] holds the data that they take and give.
+[types][go_dct.types] holds the data that they take and give, and
+[mesh][go_dct.mesh] holds geometry on sparse voxel grids for making fields
+from meshes and meshing decoded fields.
 """
 
-from . import types
+from . import mesh, types
 from ._native import __version__
 from .tables import Tables
 from .transform import Transform
 
 __all__ = [
-    "Tables", "Transform", "__version__", "types",
+    "Tables", "Transform", "__version__", "mesh", "types",
 ]
