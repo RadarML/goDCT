@@ -1,0 +1,17 @@
+[project]
+name = "go_dct"
+version = "0.1.0"
+description = "goDCT: SDF compression with Good Old DCT"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+docs = [
+    "zensical >= 0.0.74",
+    "mkdocstrings-python >= 2.0.10",
+    "mkdocstrings-python-xref >= 2.1.1",
+    "ruff >= 0.11.0",
+]
