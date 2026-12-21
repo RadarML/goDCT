@@ -7,17 +7,28 @@ DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
 
 
 @pytest.mark.parametrize("device", DEVICES)
-def test_pack_round_trip_and_order(device: str) -> None:
+@pytest.mark.parametrize("margin", [0, 2, 5])
+def test_pack_round_trip_and_order(device: str, margin: int) -> None:
     gen = torch.Generator().manual_seed(0)
-    lim = voxels.OFFSET
+    lim = 1 << ((63 - margin) // 3 - 1)
+    if margin == 0:
+        assert lim == voxels.OFFSET
     ijk = torch.randint(-lim, lim, (1000, 3), generator=gen).to(device)
     ijk[0] = torch.tensor([-lim, -lim, -lim])
     ijk[1] = torch.tensor([lim - 1, lim - 1, lim - 1])
-    keys = voxels.pack(ijk)
-    assert torch.equal(voxels.unpack(keys), ijk)
+    keys = voxels.pack(ijk, margin)
+    assert torch.equal(voxels.unpack(keys, margin), ijk)
+    assert int(keys.min()) >= 0
+    assert int(keys.max()) < 1 << (63 - margin)
     # Keys sort as indices do, with z fastest.
     by_key = ijk[torch.argsort(keys)].cpu().tolist()
     assert by_key == sorted(ijk.cpu().tolist())
+
+
+@pytest.mark.parametrize("margin", [-1, 61])
+def test_pack_rejects_margin(margin: int) -> None:
+    with pytest.raises(ValueError):
+        voxels.pack(torch.zeros(3, dtype=torch.long), margin)
 
 
 @pytest.mark.parametrize("device", DEVICES)
