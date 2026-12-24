@@ -44,6 +44,10 @@ docs = [
     "ruff >= 0.11.0",
 ]
 
+[dependency-groups]
+# Repeat to give tool.uv.sources a non-default group to attach to.
+dev = ["torch"]
+
 [tool.maturin]
 python-source = "python"
 module-name = "go_dct._native"
@@ -58,8 +62,8 @@ cache-keys = [
 ]
 
 [tool.uv.sources]
-# go_dct's own environment uses the CUDA 13 build; dependents choose their own.
-torch = { index = "pytorch-cu130" }
+# Allow downstream projects to specify torch separately
+torch = { index = "pytorch-cu130", group = "dev" }
 
 [[tool.uv.index]]
 name = "pytorch-cu130"
